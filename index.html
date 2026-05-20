@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Growth Profit</title>
-    <link href='https://unpkg.com/boxicons@2.1.4/css/boxicons.min.css  ' rel='stylesheet'>
+    <link href='https://unpkg.com/boxicons@2.1.4/css/boxicons.min.css' rel='stylesheet'>
     <style>
         @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap');
         :root {
@@ -58,20 +58,53 @@
         button:disabled { background: #6c757d; cursor: not-allowed; }
         .card { background: linear-gradient(135deg, #0d6efd, #6f42c1); color: white; padding: 25px; border-radius: 12px; margin-bottom: 20px; text-align: center; }
         .investment-plans, .task-list { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 20px; }
-        .plan-card, .task-card { background: #fff; border: 1px solid #eee; border-radius: 12px; padding: 20px; text-align: center; box-shadow: 0 4px 8px rgba(0,0,0,0.05); transition: transform 0.2s; }
+        .plan-card { background: #fff; border: 1px solid #eee; border-radius: 12px; padding: 0; text-align: center; box-shadow: 0 4px 8px rgba(0,0,0,0.05); transition: transform 0.2s, box-shadow 0.2s; overflow: hidden; position: relative; }
+        .plan-card:hover { transform: translateY(-4px); box-shadow: 0 8px 25px rgba(0,0,0,0.12); }
+        .plan-card-top { padding: 20px 20px 15px; color: white; position: relative; }
+        .plan-card-top .plan-name { font-size: 18px; font-weight: 600; text-shadow: 0 1px 3px rgba(0,0,0,0.3); }
+        .plan-card-top .plan-invest { font-size: 30px; font-weight: 700; margin-top: 5px; }
+        .plan-card-body { padding: 20px; }
+        .plan-card-body .plan-detail { display: flex; justify-content: space-between; align-items: center; padding: 10px 0; border-bottom: 1px solid #f0f0f0; font-size: 14px; color: var(--text-color); }
+        .plan-card-body .plan-detail:last-of-type { border-bottom: none; }
+        .plan-card-body .plan-detail strong { color: var(--dark-color); font-size: 16px; }
+        .plan-card-body .total-return { background: #f0f8ff; border-radius: 8px; padding: 12px; margin: 12px 0; }
+        .plan-card-body .total-return span { color: var(--success-color); font-weight: 700; font-size: 18px; }
         .invest-btn { background: var(--success-color); }
         .claim-btn:disabled { background: #6c757d; cursor: not-allowed; }
-        .whatsapp-card { background: linear-gradient(135deg, #25D366, #128C7E); color: white; padding: 20px; border-radius: 12px; margin-top: 20px; text-align: center; display: block; text-decoration: none; transition: transform 0.2s; }
-        .whatsapp-card:hover { transform: scale(1.03); }
-        .whatsapp-card i { font-size: 40px; margin-bottom: 10px; display: block; }
-        .whatsapp-card h3 { color: white; margin: 0; font-size: 1.2rem; }
+        .whatsapp-card { background: linear-gradient(135deg, #25D366, #128C7E); color: white; padding: 20px; border-radius: 12px; margin-bottom: 15px; text-align: center; display: flex; align-items: center; justify-content: center; gap: 15px; text-decoration: none; transition: transform 0.2s; }
+        .whatsapp-card:hover { transform: scale(1.02); }
+        .whatsapp-card i { font-size: 36px; }
+        .whatsapp-card h3 { color: white; margin: 0; font-size: 1.1rem; }
+        .channel-card { background: linear-gradient(135deg, #075E54, #128C7E); color: white; padding: 20px; border-radius: 12px; margin-bottom: 20px; text-align: center; display: flex; align-items: center; justify-content: center; gap: 15px; text-decoration: none; transition: transform 0.2s; }
+        .channel-card:hover { transform: scale(1.02); }
+        .channel-card i { font-size: 36px; }
+        .channel-card h3 { color: white; margin: 0; font-size: 1.1rem; }
+        .channel-card p { color: rgba(255,255,255,0.8); font-size: 12px; margin: 4px 0 0 0; }
         .update-card { background: linear-gradient(135deg, #dc3545, #c82333); color: white; padding: 15px 0; border-radius: 12px; margin-bottom: 20px; overflow: hidden; white-space: nowrap; }
         .marquee-container { animation: marquee 10s linear infinite; }
         .marquee-text { display: inline-block; padding-right: 50px; }
         @keyframes marquee { 0% { transform: translateX(0); } 100% { transform: translateX(-50%); } }
         .referral-link-box { background: #f1f1f1; border: 1px dashed #ccc; padding: 15px; border-radius: 8px; margin-top: 10px; word-wrap: break-word; color: #333; }
         .referral-link-box button { width: auto; padding: 8px 15px; font-size: 14px; margin-top: 10px; background: var(--primary-color); }
-        @media (max-width: 768px) { #menu-toggle { display: flex; } .sidebar { left: -250px; } .sidebar.open { left: 0; box-shadow: 0 0 25px rgba(0,0,0,0.2); } .main-content { left: 0; width: 100%; padding-top: 80px; } }
+        .account-details-card { background: linear-gradient(135deg, #00c853, #009624); color: white; border-radius: 12px; padding: 20px; margin-bottom: 20px; position: relative; overflow: hidden; }
+        .account-details-card::before { content: ''; position: absolute; top: -30px; right: -30px; width: 120px; height: 120px; background: rgba(255,255,255,0.1); border-radius: 50%; }
+        .account-details-card::after { content: ''; position: absolute; bottom: -40px; left: -20px; width: 100px; height: 100px; background: rgba(255,255,255,0.08); border-radius: 50%; }
+        .account-details-card .acc-label { font-size: 12px; text-transform: uppercase; letter-spacing: 1.5px; opacity: 0.85; margin-bottom: 5px; }
+        .account-details-card .acc-value { font-size: 22px; font-weight: 700; }
+        .account-details-card .acc-row { margin-bottom: 12px; position: relative; z-index: 1; }
+        .account-details-card .acc-row:last-child { margin-bottom: 0; }
+        .account-details-card .acc-row.name-row .acc-value { font-size: 18px; }
+        .screenshot-upload-area { border: 2px dashed #ccc; border-radius: 12px; padding: 30px 20px; text-align: center; cursor: pointer; transition: all 0.3s; background: #fafafa; margin-bottom: 15px; position: relative; }
+        .screenshot-upload-area:hover { border-color: var(--primary-color); background: #f0f7ff; }
+        .screenshot-upload-area.has-file { border-color: var(--success-color); background: #f0fff4; }
+        .screenshot-upload-area i { font-size: 40px; color: #bbb; margin-bottom: 10px; display: block; transition: color 0.3s; }
+        .screenshot-upload-area:hover i { color: var(--primary-color); }
+        .screenshot-upload-area.has-file i { color: var(--success-color); }
+        .screenshot-upload-area p { color: var(--text-color); font-size: 14px; margin: 5px 0 0; }
+        .screenshot-upload-area .file-name { color: var(--success-color); font-weight: 600; font-size: 14px; margin-top: 8px; word-break: break-all; }
+        .screenshot-upload-area input[type="file"] { position: absolute; top: 0; left: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; }
+        .screenshot-preview { max-width: 100%; max-height: 200px; border-radius: 8px; margin-top: 10px; display: none; box-shadow: 0 2px 10px rgba(0,0,0,0.1); }
+        @media (max-width: 768px) { #menu-toggle { display: flex; } .sidebar { left: -250px; } .sidebar.open { left: 0; box-shadow: 0 0 25px rgba(0,0,0,0.2); } .main-content { left: 0; width: 100%; padding-top: 80px; } .whatsapp-card, .channel-card { flex-direction: column; text-align: center; gap: 8px; } }
     </style>
 </head>
 <body>
@@ -91,56 +124,101 @@
         <div class="modal-content"> <h3 id="modal-title">Confirm Investment</h3> <p id="modal-text">Are you sure you want to invest?</p> <div class="modal-buttons"> <button id="modal-cancel-btn" class="modal-btn cancel">Cancel</button> <button id="modal-confirm-btn" class="modal-btn confirm">Confirm</button> </div> </div>
     </div>
 
-    <script src="  https://www.gstatic.com/firebasejs/8.6.1/firebase-app.js  "></script>
-    <script src="https://www.gstatic.com/firebasejs/8.6.1/firebase-auth.js  "></script>
-    <script src="https://www.gstatic.com/firebasejs/8.6.1/firebase-database.js  "></script>
+    <script src="https://www.gstatic.com/firebasejs/8.6.1/firebase-app.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/8.6.1/firebase-auth.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/8.6.1/firebase-database.js"></script>
     <script>
         const firebaseConfig = {
-    apiKey: "AIzaSyBapeJ4v7gy6ja3iHMnr6xbIBVcmqV3nT8",
-    authDomain: "watbuy-ffd8a.firebaseapp.com",
-    projectId: "watbuy-ffd8a",
-    storageBucket: "watbuy-ffd8a.firebasestorage.app",
-    messagingSenderId: "180313348083",
-    appId: "1:180313348083:web:df60f9130d3bd9ecb12486"
-};
+            apiKey: "AIzaSyBapeJ4v7gy6ja3iHMnr6xbIBVcmqV3nT8",
+            authDomain: "watbuy-ffd8a.firebaseapp.com",
+            projectId: "watbuy-ffd8a",
+            storageBucket: "watbuy-ffd8a.firebasestorage.app",
+            messagingSenderId: "180313348083",
+            appId: "1:180313348083:web:df60f9130d3bd9ecb12486"
+        };
         firebase.initializeApp(firebaseConfig);
         const auth = firebase.auth();
         const db = firebase.database();
         let currentUser = null;
         let countdownIntervals = {};
+        let selectedScreenshotBase64 = null;
 
         const investmentPlans = [
-            { id: 1, name: "Plan 1", invest: 20, daily: 2.1, validity: 60 }, { id: 2, name: "Plan 2", invest: 50, daily: 4.1, validity: 60 }, { id: 3, name: "Plan 3", invest: 70, daily: 5.9, validity: 60 }, { id: 4, name: "Plan 4", invest: 100, daily: 7.7, validity: 60 }, { id: 5, name: "Plan 5", invest: 130, daily: 10.1, validity: 60 }, { id: 6, name: "Plan 6", invest: 150, daily: 11.1, validity: 60 }, { id: 7, name: "Plan 7", invest: 170, daily: 12.3, validity: 60 }, { id: 8, name: "Plan 8", invest: 200, daily: 14.3, validity: 60 }, { id: 9, name: "Plan 9", invest: 250, daily: 17.9, validity: 60 }, { id: 10, name: "Plan 10", invest: 300, daily: 21.4, validity: 60 }, { id: 11, name: "Plan 11", invest: 350, daily: 25.1, validity: 60 },
-{ id: 12, name: "Plan 12", invest: 380, daily: 28.1, validity: 60 },
-{ id: 13, name: "Plan 13", invest: 400, daily: 29.1, validity: 60 },
-{ id: 14, name: "Plan 14", invest: 450, daily: 32.1, validity: 60 },
-{ id: 15, name: "Plan 15", invest: 500, daily: 35.7, validity: 60 },
-{ id: 16, name: "Plan 16", invest: 550, daily: 39.3, validity: 60 },
-{ id: 17, name: "Plan 17", invest: 600, daily: 42.9, validity: 60 },
-{ id: 18, name: "Plan 18", invest: 700, daily: 50.1, validity: 60 },
-{ id: 19, name: "Plan 19", invest: 800, daily: 57.2, validity: 60 },
-{ id: 20, name: "Plan 20", invest: 900, daily: 64.3, validity: 60 },
-{ id: 21, name: "Plan 21", invest: 1000, daily: 71.4, validity: 60 },
-{ id: 22, name: "Plan 22", invest: 1200, daily: 85.7, validity: 60 },
-{ id: 23, name: "Plan 23", invest: 1400, daily: 99.9, validity: 60 },
-{ id: 24, name: "Plan 24", invest: 1600, daily: 114.3, validity: 60 },
-{ id: 25, name: "Plan 25", invest: 1800, daily: 128.6, validity: 60 },
-{ id: 26, name: "Plan 26", invest: 2000, daily: 142.9, validity: 60 },
-{ id: 27, name: "Plan 27", invest: 2500, daily: 178.6, validity: 60 },
-{ id: 28, name: "Plan 28", invest: 3000, daily: 214.3, validity: 60 },
-{ id: 29, name: "Plan 29", invest: 4000, daily: 285.8, validity: 60 },
-{ id: 30, name: "Plan 30", invest: 5000, daily: 357.2, validity: 60 },
+            { id: 1, name: "Plan 1", invest: 20, daily: 2.1, validity: 60 },
+            { id: 2, name: "Plan 2", invest: 50, daily: 4.1, validity: 60 },
+            { id: 3, name: "Plan 3", invest: 70, daily: 5.9, validity: 60 },
+            { id: 4, name: "Plan 4", invest: 100, daily: 7.7, validity: 60 },
+            { id: 5, name: "Plan 5", invest: 130, daily: 10.1, validity: 60 },
+            { id: 6, name: "Plan 6", invest: 150, daily: 11.1, validity: 60 },
+            { id: 7, name: "Plan 7", invest: 170, daily: 12.3, validity: 60 },
+            { id: 8, name: "Plan 8", invest: 200, daily: 14.3, validity: 60 },
+            { id: 9, name: "Plan 9", invest: 250, daily: 17.9, validity: 60 },
+            { id: 10, name: "Plan 10", invest: 300, daily: 21.4, validity: 60 },
+            { id: 11, name: "Plan 11", invest: 350, daily: 25.1, validity: 60 },
+            { id: 12, name: "Plan 12", invest: 380, daily: 28.1, validity: 60 },
+            { id: 13, name: "Plan 13", invest: 400, daily: 29.1, validity: 60 },
+            { id: 14, name: "Plan 14", invest: 450, daily: 32.1, validity: 60 },
+            { id: 15, name: "Plan 15", invest: 500, daily: 35.7, validity: 60 },
+            { id: 16, name: "Plan 16", invest: 550, daily: 39.3, validity: 60 },
+            { id: 17, name: "Plan 17", invest: 600, daily: 42.9, validity: 60 },
+            { id: 18, name: "Plan 18", invest: 700, daily: 50.1, validity: 60 },
+            { id: 19, name: "Plan 19", invest: 800, daily: 57.2, validity: 60 },
+            { id: 20, name: "Plan 20", invest: 900, daily: 64.3, validity: 60 },
+            { id: 21, name: "Plan 21", invest: 1000, daily: 71.4, validity: 60 },
+            { id: 22, name: "Plan 22", invest: 1200, daily: 85.7, validity: 60 },
+            { id: 23, name: "Plan 23", invest: 1400, daily: 99.9, validity: 60 },
+            { id: 24, name: "Plan 24", invest: 1600, daily: 114.3, validity: 60 },
+            { id: 25, name: "Plan 25", invest: 1800, daily: 128.6, validity: 60 },
+            { id: 26, name: "Plan 26", invest: 2000, daily: 142.9, validity: 60 },
+            { id: 27, name: "Plan 27", invest: 2500, daily: 178.6, validity: 60 },
+            { id: 28, name: "Plan 28", invest: 3000, daily: 214.3, validity: 60 },
+            { id: 29, name: "Plan 29", invest: 4000, daily: 285.8, validity: 60 },
+            { id: 30, name: "Plan 30", invest: 5000, daily: 357.2, validity: 60 },
             { id: 31, name: "Plan 31", invest: 7000, daily: 500.1, validity: 60 },
             { id: 32, name: "Plan 32", invest: 9000, daily: 642.9, validity: 60 }
         ];
-        
+
+        const planGradients = [
+            'linear-gradient(135deg, #667eea, #764ba2)',
+            'linear-gradient(135deg, #f093fb, #f5576c)',
+            'linear-gradient(135deg, #4facfe, #00f2fe)',
+            'linear-gradient(135deg, #43e97b, #38f9d7)',
+            'linear-gradient(135deg, #fa709a, #fee140)',
+            'linear-gradient(135deg, #a18cd1, #fbc2eb)',
+            'linear-gradient(135deg, #fccb90, #d57eeb)',
+            'linear-gradient(135deg, #e0c3fc, #8ec5fc)',
+            'linear-gradient(135deg, #f5576c, #ff6a00)',
+            'linear-gradient(135deg, #13547a, #80d0c7)',
+            'linear-gradient(135deg, #ff0844, #ffb199)',
+            'linear-gradient(135deg, #764ba2, #667eea)',
+            'linear-gradient(135deg, #00f2fe, #4facfe)',
+            'linear-gradient(135deg, #38f9d7, #43e97b)',
+            'linear-gradient(135deg, #fee140, #fa709a)',
+            'linear-gradient(135deg, #fbc2eb, #a18cd1)',
+            'linear-gradient(135deg, #d57eeb, #fccb90)',
+            'linear-gradient(135deg, #8ec5fc, #e0c3fc)',
+            'linear-gradient(135deg, #ff6a00, #f5576c)',
+            'linear-gradient(135deg, #80d0c7, #13547a)',
+            'linear-gradient(135deg, #ffb199, #ff0844)',
+            'linear-gradient(135deg, #667eea, #764ba2)',
+            'linear-gradient(135deg, #4facfe, #00f2fe)',
+            'linear-gradient(135deg, #43e97b, #38f9d7)',
+            'linear-gradient(135deg, #fa709a, #fee140)',
+            'linear-gradient(135deg, #a18cd1, #fbc2eb)',
+            'linear-gradient(135deg, #fccb90, #d57eeb)',
+            'linear-gradient(135deg, #e0c3fc, #8ec5fc)',
+            'linear-gradient(135deg, #f5576c, #ff6a00)',
+            'linear-gradient(135deg, #13547a, #80d0c7)',
+            'linear-gradient(135deg, #ff0844, #ffb199)',
+            'linear-gradient(135deg, #764ba2, #667eea)'
+        ];
+
         const sidebar = document.querySelector('.sidebar');
         const menuToggle = document.getElementById('menu-toggle');
         const authContainer = document.getElementById('auth-section');
         const dashboardContainer = document.getElementById('dashboard-container');
         menuToggle.addEventListener('click', () => sidebar.classList.toggle('open'));
 
-        // --- Authentication ---
         auth.onAuthStateChanged(user => {
             if (user) {
                 currentUser = user;
@@ -150,13 +228,14 @@
                 menuToggle.classList.remove('hidden');
                 setupModalListener();
                 showSection('home', document.querySelector('.sidebar a'));
-                loadUserData(); 
-                loadInvestmentPlans(); 
-                loadTasks(); 
+                loadUserData();
+                loadInvestmentPlans();
+                loadTasks();
                 loadHistory();
                 loadTeamData();
             } else {
                 currentUser = null;
+                selectedScreenshotBase64 = null;
                 authContainer.classList.remove('hidden');
                 dashboardContainer.classList.add('hidden');
                 menuToggle.classList.add('hidden');
@@ -167,7 +246,6 @@
             }
         });
 
-        // --- Modal Functions ---
         const modal = document.getElementById('confirmation-modal');
         const modalTitle = document.getElementById('modal-title');
         const modalText = document.getElementById('modal-text');
@@ -194,12 +272,12 @@
                     }
                     return;
                 }, (error, committed) => {
-                    if (error) { showNotification("An error occurred. Please try again.", "danger"); } 
+                    if (error) { showNotification("An error occurred. Please try again.", "danger"); }
                     else if (committed) {
                         const invData = { userId: currentUser.uid, planName: plan.name, amount: plan.invest, dailyEarning: plan.daily, validity: plan.validity, status: 'approved', date: new Date().toISOString(), lastClaimed: 0 };
                         db.ref('investments').push(invData).then(() => {
                             showNotification("Plan activated successfully!");
-                            handleReferralCommission(plan.invest); // Yeh line commission check karegi
+                            handleReferralCommission(plan.invest);
                             loadInvestmentPlans();
                             showSection('task', document.querySelector("a[onclick*='task']"));
                         });
@@ -207,14 +285,42 @@
                 });
             });
         }
-        
-        // --- YEH SAB FUNCTIONS AB INITIALIZEHTML SE PEHLE HAIN ---
-        function showNotification(message, type = 'success') { const notificationBox = document.getElementById('notification-box'); notificationBox.innerText = message; notificationBox.className = type; notificationBox.classList.remove('hidden'); setTimeout(() => { notificationBox.classList.add('hidden'); }, 3000); }
-        function showSection(sectionId, navLink) { document.querySelectorAll('#dashboard-container > div').forEach(s => s.classList.add('hidden')); document.getElementById(sectionId + '-content').classList.remove('hidden'); document.querySelectorAll('.sidebar .menu-links a').forEach(a => a.classList.remove('active')); if(navLink) navLink.classList.add('active'); if (window.innerWidth <= 768 && sidebar.classList.contains('open')) sidebar.classList.remove('open'); }
-        function toggleForms() { document.getElementById('login-container').classList.toggle('hidden'); document.getElementById('signup-container').classList.toggle('hidden'); }
-        
-        function loadUserData() { db.ref('users/' + currentUser.uid).on('value', snap => { const data = snap.val(); if (data) { document.getElementById('current-balance').innerText = `Rs. ${parseFloat(data.balance || 0).toFixed(2)}`; document.getElementById('user-email-display').innerText = data.email; document.getElementById('profile-email').innerText = data.email; document.getElementById('profile-number').innerText = data.number; if (data.signupDate) { const signupDate = new Date(data.signupDate); document.getElementById('profile-signup-date').innerText = signupDate.toLocaleString('en-GB', { year: 'numeric', month: 'long', day: 'numeric' }); } } }); };
-        
+
+        function showNotification(message, type = 'success') {
+            const notificationBox = document.getElementById('notification-box');
+            notificationBox.innerText = message;
+            notificationBox.className = type;
+            notificationBox.classList.remove('hidden');
+            setTimeout(() => { notificationBox.classList.add('hidden'); }, 3000);
+        }
+        function showSection(sectionId, navLink) {
+            document.querySelectorAll('#dashboard-container > div').forEach(s => s.classList.add('hidden'));
+            document.getElementById(sectionId + '-content').classList.remove('hidden');
+            document.querySelectorAll('.sidebar .menu-links a').forEach(a => a.classList.remove('active'));
+            if (navLink) navLink.classList.add('active');
+            if (window.innerWidth <= 768 && sidebar.classList.contains('open')) sidebar.classList.remove('open');
+        }
+        function toggleForms() {
+            document.getElementById('login-container').classList.toggle('hidden');
+            document.getElementById('signup-container').classList.toggle('hidden');
+        }
+
+        function loadUserData() {
+            db.ref('users/' + currentUser.uid).on('value', snap => {
+                const data = snap.val();
+                if (data) {
+                    document.getElementById('current-balance').innerText = `Rs. ${parseFloat(data.balance || 0).toFixed(2)}`;
+                    document.getElementById('user-email-display').innerText = data.email;
+                    document.getElementById('profile-email').innerText = data.email;
+                    document.getElementById('profile-number').innerText = data.number;
+                    if (data.signupDate) {
+                        const signupDate = new Date(data.signupDate);
+                        document.getElementById('profile-signup-date').innerText = signupDate.toLocaleString('en-GB', { year: 'numeric', month: 'long', day: 'numeric' });
+                    }
+                }
+            });
+        };
+
         function signupUser() {
             const email = document.getElementById('signup-email').value;
             const number = document.getElementById('signup-number').value;
@@ -248,26 +354,320 @@
                 }
             }).catch(err => showNotification(err.message, "danger"));
         };
-        
-        function loginUser() { const number = document.getElementById('login-number').value, password = document.getElementById('login-password').value; if (!number || !password) { showNotification("Please fill all fields.", "danger"); return; } auth.signInWithEmailAndPassword(`${number}@growthprofit.com`, password).catch(err => showNotification(err.message, "danger")); };
-        function logoutUser() { auth.signOut(); };
-        
-        function loadInvestmentPlans() { const container = document.getElementById('investment-plans-container'); container.innerHTML = '<p>Loading plans...</p>'; db.ref('investments').orderByChild('userId').equalTo(currentUser.uid).once('value', snapshot => { const activePlanNames = new Set(); snapshot.forEach(child => { activePlanNames.add(child.val().planName); }); container.innerHTML = ''; investmentPlans.forEach(plan => { const isInvested = activePlanNames.has(plan.name); container.innerHTML += `<div class="plan-card"><h3>${plan.name}</h3><p style="font-size:28px;font-weight:bold;">Rs. ${plan.invest.toLocaleString()}</p><p>Daily: Rs. ${plan.daily}</p><p>Validity: ${plan.validity} days</p><button class="invest-btn" onclick="investNow(${plan.id})" ${isInvested ? 'disabled' : ''}>${isInvested ? 'Activated' : 'Invest Now'}</button></div>`; }); }); };
-        function investNow(planId) { const plan = investmentPlans.find(p => p.id == planId); if (!plan) { showNotification("Invalid plan.", "danger"); return; } db.ref('investments').orderByChild('userId').equalTo(currentUser.uid).once('value', snapshot => { let alreadyInvested = false; snapshot.forEach(child => { if (child.val().planName === plan.name) { alreadyInvested = true; } }); if (alreadyInvested) { showNotification("You have already activated this plan.", "danger"); return; } modalTitle.innerText = 'Confirm Investment'; modalText.innerHTML = `Are you sure you want to invest <strong>Rs. ${plan.invest}</strong> in <strong>${plan.name}</strong>?<br>This amount will be deducted from your balance.`; document.getElementById('modal-confirm-btn').dataset.planId = plan.id; modal.classList.remove('hidden'); }); };
-        function submitDeposit() { const amountInput = document.getElementById('deposit-amount'); const methodSelect = document.getElementById('payment-method'); const tidInput = document.getElementById('transaction-id'); const numberInput = document.getElementById('sending-number'); const amount = parseFloat(amountInput.value); if (isNaN(amount) || amount < 20) { showNotification("Minimum deposit is Rs. 20.", "danger"); return; } if (!tidInput.value || !numberInput.value) { showNotification("Please fill all fields.", "danger"); return; } const depositData = { userId: currentUser.uid, amount: amount, method: methodSelect.value, tid: tidInput.value, sendingNumber: numberInput.value, status: 'processing', date: new Date().toISOString() }; db.ref('deposits').push(depositData).then(() => { showNotification("Deposit request is processing."); amountInput.value = ''; tidInput.value = ''; numberInput.value = ''; methodSelect.selectedIndex = 0; showSection('history', document.querySelector("a[onclick*='history']")); }); };
-        function submitWithdrawal() { const amount = parseFloat(document.getElementById('withdraw-amount').value); const method = document.getElementById('withdraw-method').value; const account = document.getElementById('withdraw-account').value; if (isNaN(amount) || amount <= 0) { showNotification("Please enter a valid amount.", "danger"); return; } if (!account) { showNotification("Please enter your account number.", "danger"); return; } const userRef = db.ref('users/' + currentUser.uid); userRef.once('value').then(snapshot => { const userData = snapshot.val(); const currentBalance = userData.balance || 0; if (amount > currentBalance) { showNotification("Insufficient balance.", "danger"); return; } const newBalance = currentBalance - amount; const withdrawalData = { userId: currentUser.uid, amount: amount, method: method, account: account, status: 'processing', date: new Date().toISOString() }; const newWithdrawalKey = db.ref('withdrawals').push().key; let updates = {}; updates['/withdrawals/' + newWithdrawalKey] = withdrawalData; updates['/users/' + currentUser.uid + '/balance'] = newBalance; return db.ref().update(updates); }).then(() => { showNotification("Withdrawal request submitted."); document.getElementById('withdraw-amount').value = ''; document.getElementById('withdraw-account').value = ''; showSection('history', document.querySelector("a[onclick*='history']")); }).catch(error => { console.error("Withdrawal failed: ", error); showNotification("An error occurred.", "danger"); }); };
-        function loadTasks() { const container = document.getElementById('task-list-container'); const investmentsRef = db.ref('investments').orderByChild('userId').equalTo(currentUser.uid); investmentsRef.on('value', snapshot => { Object.values(countdownIntervals).forEach(clearInterval); countdownIntervals = {}; container.innerHTML = ''; let hasTasks = false; if (!snapshot.exists()) { container.innerHTML = "<p>You have no active investment plans. Go to the Investment section to get started.</p>"; return; } snapshot.forEach(child => { const key = child.key; const task = child.val(); if (task.status === 'approved') { hasTasks = true; const taskCard = document.createElement('div'); taskCard.className = 'task-card'; taskCard.id = `task-${key}`; taskCard.innerHTML = `<h3>${task.planName}</h3><p>Daily Earning: <strong>Rs. ${task.dailyEarning}</strong></p><button id="btn-${key}" class="invest-btn claim-btn" onclick="claimEarning('${key}')">Claim Earning</button><p id="timer-${key}" style="font-size:14px;margin-top:10px;"></p>`; container.appendChild(taskCard); updateClaimButton(key, task.lastClaimed); } }); if (!hasTasks) { container.innerHTML = "<p>You have no active investment plans. Go to the Investment section to get started.</p>"; } }); };
-        function updateClaimButton(key, lastClaimed) { const btn = document.getElementById(`btn-${key}`); const timer = document.getElementById(`timer-${key}`); if (!btn || !timer) return; const twentyFourHours = 24 * 60 * 60 * 1000; const nextClaimTime = (lastClaimed || 0) + twentyFourHours; const runCountdown = () => { const now = new Date().getTime(); const distance = nextClaimTime - now; if (distance < 0) { timer.innerHTML = "Ready to Claim"; btn.disabled = false; btn.innerText = "Claim Earning"; if (countdownIntervals[key]) { clearInterval(countdownIntervals[key]); delete countdownIntervals[key]; } } else { const hours = Math.floor(distance / (1000 * 60 * 60)); const minutes = Math.floor((distance % (1000 * 60 * 60)) / (1000 * 60)); const seconds = Math.floor((distance % (1000 * 60)) / 1000); timer.innerHTML = `Next claim in: ${hours}h ${minutes}m ${seconds}s`; btn.disabled = true; btn.innerText = "Claimed"; } }; runCountdown(); countdownIntervals[key] = setInterval(runCountdown, 1000); };
-        function claimEarning(key) { const userRef = db.ref('users/' + currentUser.uid); db.ref().once('value', snapshot => { const userData = snapshot.child('users/' + currentUser.uid).val(); const invData = snapshot.child('investments/' + key).val(); if (userData && invData) { const now = new Date().getTime(); const twentyFourHours = 24 * 60 * 60 * 1000; if (now < (invData.lastClaimed || 0) + twentyFourHours) { showNotification("You cannot claim yet.", "danger"); return; } let updates = {}; updates[`/users/${currentUser.uid}/balance`] = (userData.balance || 0) + invData.dailyEarning; updates[`/investments/${key}/lastClaimed`] = now; db.ref().update(updates).then(() => { showNotification(`Successfully claimed Rs. ${invData.dailyEarning}!`); }); } }); };
-        function loadHistory() { const depTable = document.getElementById('deposit-history-table'); const invTable = document.getElementById('investment-history-table'); const wthTable = document.getElementById('withdrawal-history-table'); const options = { year: 'numeric', month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' }; db.ref('deposits').orderByChild('userId').equalTo(currentUser.uid).on('value', snap => { depTable.innerHTML = ''; snap.forEach(c => { const d = c.val(); depTable.innerHTML = `<tr><td>${new Date(d.date).toLocaleString('en-GB', options)}</td><td>Rs. ${d.amount}</td><td>${d.method}</td><td>${d.tid}</td><td>${d.status}</td></tr>` + depTable.innerHTML; }); }); db.ref('investments').orderByChild('userId').equalTo(currentUser.uid).on('value', snap => { invTable.innerHTML = ''; snap.forEach(c => { const d = c.val(); invTable.innerHTML = `<tr><td>${new Date(d.date).toLocaleString('en-GB', options)}</td><td>${d.planName}</td><td>Rs. ${d.amount}</td><td>${d.status}</td></tr>` + invTable.innerHTML; }); }); db.ref('withdrawals').orderByChild('userId').equalTo(currentUser.uid).on('value', snap => { wthTable.innerHTML = ''; snap.forEach(c => { const d = c.val(); wthTable.innerHTML = `<tr><td>${new Date(d.date).toLocaleString('en-GB', options)}</td><td>Rs. ${d.amount}</td><td>${d.method}</td><td>${d.account}</td><td>${d.status}</td></tr>` + wthTable.innerHTML; }); }); };
-        
-        // --- REFERRAL SYSTEM FUNCTIONS ---
+
+        function loginUser() {
+            const number = document.getElementById('login-number').value, password = document.getElementById('login-password').value;
+            if (!number || !password) { showNotification("Please fill all fields.", "danger"); return; }
+            auth.signInWithEmailAndPassword(`${number}@growthprofit.com`, password).catch(err => showNotification(err.message, "danger"));
+        }
+        function logoutUser() { auth.signOut(); }
+
+        function loadInvestmentPlans() {
+            const container = document.getElementById('investment-plans-container');
+            container.innerHTML = '<p>Loading plans...</p>';
+            db.ref('investments').orderByChild('userId').equalTo(currentUser.uid).once('value', snapshot => {
+                const activePlanNames = new Set();
+                snapshot.forEach(child => { activePlanNames.add(child.val().planName); });
+                container.innerHTML = '';
+                investmentPlans.forEach((plan, index) => {
+                    const isInvested = activePlanNames.has(plan.name);
+                    const totalReturn = (plan.daily * plan.validity).toFixed(0);
+                    const profit = (totalReturn - plan.invest).toFixed(0);
+                    const gradient = planGradients[index % planGradients.length];
+                    container.innerHTML += `
+                    <div class="plan-card">
+                        <div class="plan-card-top" style="background: ${gradient};">
+                            <div class="plan-name">${plan.name}</div>
+                            <div class="plan-invest">Rs. ${plan.invest.toLocaleString()}</div>
+                        </div>
+                        <div class="plan-card-body">
+                            <div class="plan-detail">
+                                <span>Daily Earning</span>
+                                <strong>Rs. ${plan.daily}</strong>
+                            </div>
+                            <div class="plan-detail">
+                                <span>Validity</span>
+                                <strong>${plan.validity} Days</strong>
+                            </div>
+                            <div class="total-return">
+                                Total Return: <span>Rs. ${parseInt(totalReturn).toLocaleString()}</span>
+                                <div style="font-size:12px;color:var(--text-color);margin-top:4px;">Profit: Rs. ${parseInt(profit).toLocaleString()}</div>
+                            </div>
+                            <button class="invest-btn" onclick="investNow(${plan.id})" ${isInvested ? 'disabled' : ''} style="margin-top:10px;">${isInvested ? 'Activated' : 'Invest Now'}</button>
+                        </div>
+                    </div>`;
+                });
+            });
+        }
+
+        function investNow(planId) {
+            const plan = investmentPlans.find(p => p.id == planId);
+            if (!plan) { showNotification("Invalid plan.", "danger"); return; }
+            db.ref('investments').orderByChild('userId').equalTo(currentUser.uid).once('value', snapshot => {
+                let alreadyInvested = false;
+                snapshot.forEach(child => { if (child.val().planName === plan.name) { alreadyInvested = true; } });
+                if (alreadyInvested) { showNotification("You have already activated this plan.", "danger"); return; }
+                modalTitle.innerText = 'Confirm Investment';
+                modalText.innerHTML = `Are you sure you want to invest <strong>Rs. ${plan.invest}</strong> in <strong>${plan.name}</strong>?<br>This amount will be deducted from your balance.`;
+                document.getElementById('modal-confirm-btn').dataset.planId = plan.id;
+                modal.classList.remove('hidden');
+            });
+        }
+
+        // --- Screenshot compression to base64 ---
+        function compressAndConvertToBase64(file, maxWidth, quality) {
+            return new Promise((resolve, reject) => {
+                const reader = new FileReader();
+                reader.onload = function (e) {
+                    const img = new Image();
+                    img.onload = function () {
+                        const canvas = document.createElement('canvas');
+                        let width = img.width;
+                        let height = img.height;
+                        if (width > maxWidth) {
+                            height = Math.round((height * maxWidth) / width);
+                            width = maxWidth;
+                        }
+                        canvas.width = width;
+                        canvas.height = height;
+                        const ctx = canvas.getContext('2d');
+                        ctx.drawImage(img, 0, 0, width, height);
+                        const dataUrl = canvas.toDataURL('image/jpeg', quality);
+                        resolve(dataUrl);
+                    };
+                    img.onerror = reject;
+                    img.src = e.target.result;
+                };
+                reader.onerror = reject;
+                reader.readAsDataURL(file);
+            });
+        }
+
+        function handleScreenshotSelect(e) {
+            const file = e.target.files[0];
+            const uploadArea = document.getElementById('screenshot-upload-area');
+            const preview = document.getElementById('screenshot-preview');
+            const fileNameEl = document.getElementById('screenshot-filename');
+
+            if (!file) {
+                selectedScreenshotBase64 = null;
+                uploadArea.classList.remove('has-file');
+                preview.style.display = 'none';
+                fileNameEl.innerText = '';
+                return;
+            }
+
+            if (!file.type.startsWith('image/')) {
+                showNotification("Please select an image file.", "danger");
+                e.target.value = '';
+                return;
+            }
+
+            if (file.size > 10 * 1024 * 1024) {
+                showNotification("Image size must be less than 10MB.", "danger");
+                e.target.value = '';
+                return;
+            }
+
+            compressAndConvertToBase64(file, 800, 0.6).then(base64 => {
+                selectedScreenshotBase64 = base64;
+                uploadArea.classList.add('has-file');
+                fileNameEl.innerText = file.name;
+                preview.src = base64;
+                preview.style.display = 'block';
+            }).catch(() => {
+                showNotification("Failed to process image.", "danger");
+            });
+        }
+
+        function submitDeposit() {
+            const amountInput = document.getElementById('deposit-amount');
+            const tidInput = document.getElementById('transaction-id');
+            const amount = parseFloat(amountInput.value);
+
+            if (isNaN(amount) || amount < 20) {
+                showNotification("Minimum deposit amount is Rs. 20.", "danger");
+                return;
+            }
+            if (!tidInput.value) {
+                showNotification("Please enter the Transaction ID.", "danger");
+                return;
+            }
+            if (!selectedScreenshotBase64) {
+                showNotification("Please upload your payment screenshot.", "danger");
+                return;
+            }
+
+            const depositData = {
+                userId: currentUser.uid,
+                amount: amount,
+                method: 'EasyPaisa',
+                tid: tidInput.value,
+                screenshot: selectedScreenshotBase64,
+                status: 'processing',
+                date: new Date().toISOString()
+            };
+
+            db.ref('deposits').push(depositData).then(() => {
+                showNotification("Deposit request submitted successfully!");
+                amountInput.value = '';
+                tidInput.value = '';
+                selectedScreenshotBase64 = null;
+                const uploadArea = document.getElementById('screenshot-upload-area');
+                const preview = document.getElementById('screenshot-preview');
+                const fileNameEl = document.getElementById('screenshot-filename');
+                const fileInput = document.getElementById('screenshot-input');
+                if (uploadArea) uploadArea.classList.remove('has-file');
+                if (preview) preview.style.display = 'none';
+                if (fileNameEl) fileNameEl.innerText = '';
+                if (fileInput) fileInput.value = '';
+                showSection('history', document.querySelector("a[onclick*='history']"));
+            }).catch(err => {
+                showNotification("Failed to submit deposit. Try again.", "danger");
+                console.error(err);
+            });
+        }
+
+        function submitWithdrawal() {
+            const amount = parseFloat(document.getElementById('withdraw-amount').value);
+            const method = document.getElementById('withdraw-method').value;
+            const account = document.getElementById('withdraw-account').value;
+            if (isNaN(amount) || amount <= 0) { showNotification("Please enter a valid amount.", "danger"); return; }
+            if (!account) { showNotification("Please enter your account number.", "danger"); return; }
+            const userRef = db.ref('users/' + currentUser.uid);
+            userRef.once('value').then(snapshot => {
+                const userData = snapshot.val();
+                const currentBalance = userData.balance || 0;
+                if (amount > currentBalance) { showNotification("Insufficient balance.", "danger"); return; }
+                const newBalance = currentBalance - amount;
+                const withdrawalData = { userId: currentUser.uid, amount: amount, method: method, account: account, status: 'processing', date: new Date().toISOString() };
+                const newWithdrawalKey = db.ref('withdrawals').push().key;
+                let updates = {};
+                updates['/withdrawals/' + newWithdrawalKey] = withdrawalData;
+                updates['/users/' + currentUser.uid + '/balance'] = newBalance;
+                return db.ref().update(updates);
+            }).then(() => {
+                showNotification("Withdrawal request submitted.");
+                document.getElementById('withdraw-amount').value = '';
+                document.getElementById('withdraw-account').value = '';
+                showSection('history', document.querySelector("a[onclick*='history']"));
+            }).catch(error => {
+                console.error("Withdrawal failed: ", error);
+                showNotification("An error occurred.", "danger");
+            });
+        }
+
+        function loadTasks() {
+            const container = document.getElementById('task-list-container');
+            const investmentsRef = db.ref('investments').orderByChild('userId').equalTo(currentUser.uid);
+            investmentsRef.on('value', snapshot => {
+                Object.values(countdownIntervals).forEach(clearInterval);
+                countdownIntervals = {};
+                container.innerHTML = '';
+                let hasTasks = false;
+                if (!snapshot.exists()) {
+                    container.innerHTML = "<p>You have no active investment plans. Go to the Investment section to get started.</p>";
+                    return;
+                }
+                snapshot.forEach(child => {
+                    const key = child.key;
+                    const task = child.val();
+                    if (task.status === 'approved') {
+                        hasTasks = true;
+                        const taskCard = document.createElement('div');
+                        taskCard.className = 'task-card';
+                        taskCard.id = `task-${key}`;
+                        taskCard.style.cssText = 'background:#fff;border:1px solid #eee;border-radius:12px;padding:20px;text-align:center;box-shadow:0 4px 8px rgba(0,0,0,0.05);';
+                        taskCard.innerHTML = `<h3>${task.planName}</h3><p>Daily Earning: <strong>Rs. ${task.dailyEarning}</strong></p><button id="btn-${key}" class="invest-btn claim-btn" onclick="claimEarning('${key}')" style="margin-top:10px;">Claim Earning</button><p id="timer-${key}" style="font-size:14px;margin-top:10px;"></p>`;
+                        container.appendChild(taskCard);
+                        updateClaimButton(key, task.lastClaimed);
+                    }
+                });
+                if (!hasTasks) {
+                    container.innerHTML = "<p>You have no active investment plans. Go to the Investment section to get started.</p>";
+                }
+            });
+        }
+
+        function updateClaimButton(key, lastClaimed) {
+            const btn = document.getElementById(`btn-${key}`);
+            const timer = document.getElementById(`timer-${key}`);
+            if (!btn || !timer) return;
+            const twentyFourHours = 24 * 60 * 60 * 1000;
+            const nextClaimTime = (lastClaimed || 0) + twentyFourHours;
+            const runCountdown = () => {
+                const now = new Date().getTime();
+                const distance = nextClaimTime - now;
+                if (distance < 0) {
+                    timer.innerHTML = "Ready to Claim";
+                    btn.disabled = false;
+                    btn.innerText = "Claim Earning";
+                    if (countdownIntervals[key]) { clearInterval(countdownIntervals[key]); delete countdownIntervals[key]; }
+                } else {
+                    const hours = Math.floor(distance / (1000 * 60 * 60));
+                    const minutes = Math.floor((distance % (1000 * 60 * 60)) / (1000 * 60));
+                    const seconds = Math.floor((distance % (1000 * 60)) / 1000);
+                    timer.innerHTML = `Next claim in: ${hours}h ${minutes}m ${seconds}s`;
+                    btn.disabled = true;
+                    btn.innerText = "Claimed";
+                }
+            };
+            runCountdown();
+            countdownIntervals[key] = setInterval(runCountdown, 1000);
+        }
+
+        function claimEarning(key) {
+            const userRef = db.ref('users/' + currentUser.uid);
+            db.ref().once('value', snapshot => {
+                const userData = snapshot.child('users/' + currentUser.uid).val();
+                const invData = snapshot.child('investments/' + key).val();
+                if (userData && invData) {
+                    const now = new Date().getTime();
+                    const twentyFourHours = 24 * 60 * 60 * 1000;
+                    if (now < (invData.lastClaimed || 0) + twentyFourHours) { showNotification("You cannot claim yet.", "danger"); return; }
+                    let updates = {};
+                    updates[`/users/${currentUser.uid}/balance`] = (userData.balance || 0) + invData.dailyEarning;
+                    updates[`/investments/${key}/lastClaimed`] = now;
+                    db.ref().update(updates).then(() => { showNotification(`Successfully claimed Rs. ${invData.dailyEarning}!`); });
+                }
+            });
+        }
+
+        function loadHistory() {
+            const depTable = document.getElementById('deposit-history-table');
+            const invTable = document.getElementById('investment-history-table');
+            const wthTable = document.getElementById('withdrawal-history-table');
+            const options = { year: 'numeric', month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' };
+            db.ref('deposits').orderByChild('userId').equalTo(currentUser.uid).on('value', snap => {
+                depTable.innerHTML = '';
+                snap.forEach(c => {
+                    const d = c.val();
+                    const hasScreenshot = d.screenshot ? '<i class="bx bx-image" style="color:var(--primary-color);cursor:pointer;" title="Screenshot uploaded"></i>' : '';
+                    depTable.innerHTML = `<tr><td>${new Date(d.date).toLocaleString('en-GB', options)}</td><td>Rs. ${d.amount}</td><td>${d.method}</td><td>${d.tid} ${hasScreenshot}</td><td>${d.status}</td></tr>` + depTable.innerHTML;
+                });
+            });
+            db.ref('investments').orderByChild('userId').equalTo(currentUser.uid).on('value', snap => {
+                invTable.innerHTML = '';
+                snap.forEach(c => {
+                    const d = c.val();
+                    invTable.innerHTML = `<tr><td>${new Date(d.date).toLocaleString('en-GB', options)}</td><td>${d.planName}</td><td>Rs. ${d.amount}</td><td>${d.status}</td></tr>` + invTable.innerHTML;
+                });
+            });
+            db.ref('withdrawals').orderByChild('userId').equalTo(currentUser.uid).on('value', snap => {
+                wthTable.innerHTML = '';
+                snap.forEach(c => {
+                    const d = c.val();
+                    wthTable.innerHTML = `<tr><td>${new Date(d.date).toLocaleString('en-GB', options)}</td><td>Rs. ${d.amount}</td><td>${d.method}</td><td>${d.account}</td><td>${d.status}</td></tr>` + wthTable.innerHTML;
+                });
+            });
+        }
+
         function loadTeamData() {
             const userRef = db.ref('users/' + currentUser.uid);
             userRef.on('value', snap => {
                 const userData = snap.val();
                 if (!userData) return;
-                if(userData.referralCode){
+                if (userData.referralCode) {
                     const link = `${window.location.origin}${window.location.pathname}?ref=${userData.referralCode}`;
                     document.getElementById('user-referral-link').innerText = link;
                 }
@@ -280,7 +680,7 @@
                         const memberUid = member.userId;
                         db.ref('users/' + memberUid).once('value', memberSnap => {
                             const memberData = memberSnap.val();
-                            if(memberData) {
+                            if (memberData) {
                                 const row = `<tr><td>${memberCount}</td><td>${memberData.email}</td><td>${memberData.number}</td></tr>`;
                                 teamTable.innerHTML += row;
                                 memberCount++;
@@ -292,7 +692,7 @@
                 }
             });
         }
-        
+
         function checkAndUpdateUserForReferral(userId) {
             const userRef = db.ref('users/' + userId);
             userRef.once('value', snapshot => {
@@ -313,74 +713,199 @@
                 showNotification('Failed to copy link.', 'danger');
             });
         }
-        
+
         function handleReferralCommission(investmentAmount) {
-    const userRef = db.ref('users/' + currentUser.uid);
-    userRef.once('value', userSnap => {
-        const userData = userSnap.val();
-        // Check karein ke user kisi ne refer kiya hai ya nahi
-        if (userData && userData.referredBy && userData.referredBy !== 'none') {
-            const referrerId = userData.referredBy;
-            const referrerRef = db.ref('users/' + referrerId);
-
-            // Commission rate set karein
-            let commissionRate = 0.10; // Default commission 10%
-
-            // Agar referrer خاص user hai, to commission 15% kar dein
-            if (referrerId === "DQ2qJK8kU0eipggOfrACA2nOEzu1") {
-                commissionRate = 0.15; // Special user ke liye 15% commission
-            }
-
-            const commissionAmount = investmentAmount * commissionRate;
-
-            // Referrer ka balance aur earnings update karein
-            referrerRef.transaction(currentData => {
-                if (currentData) {
-                    currentData.balance = (currentData.balance || 0) + commissionAmount;
-                    currentData.referralEarnings = (currentData.referralEarnings || 0) + commissionAmount;
+            const userRef = db.ref('users/' + currentUser.uid);
+            userRef.once('value', userSnap => {
+                const userData = userSnap.val();
+                if (userData && userData.referredBy && userData.referredBy !== 'none') {
+                    const referrerId = userData.referredBy;
+                    const referrerRef = db.ref('users/' + referrerId);
+                    let commissionRate = 0.10;
+                    if (referrerId === "DQ2qJK8kU0eipggOfrACA2nOEzu1") {
+                        commissionRate = 0.15;
+                    }
+                    const commissionAmount = investmentAmount * commissionRate;
+                    referrerRef.transaction(currentData => {
+                        if (currentData) {
+                            currentData.balance = (currentData.balance || 0) + commissionAmount;
+                            currentData.referralEarnings = (currentData.referralEarnings || 0) + commissionAmount;
+                        }
+                        return currentData;
+                    });
                 }
-                return currentData;
             });
         }
-    });
-}
 
         function checkForReferralCodeInURL() {
             const params = new URLSearchParams(window.location.search);
             const refCode = params.get('ref');
             if (refCode) {
                 const signupReferralInput = document.getElementById('signup-referral');
-                if(signupReferralInput) signupReferralInput.value = refCode;
-                if(!auth.currentUser) {
+                if (signupReferralInput) signupReferralInput.value = refCode;
+                if (!auth.currentUser) {
                     const loginContainer = document.getElementById('login-container');
                     const signupContainer = document.getElementById('signup-container');
-                    if(loginContainer && signupContainer && loginContainer.classList.contains('hidden') === false) {
+                    if (loginContainer && signupContainer && loginContainer.classList.contains('hidden') === false) {
                         toggleForms();
                     }
                 }
             }
         }
-        window.addEventListener('load', checkForReferralCodeInURL);   
+        window.addEventListener('load', checkForReferralCodeInURL);
 
-        // --- YEH FUNCTION SAB SE AAKHIR MEIN AAYEGA ---
         function initializeHTML() {
-            authContainer.innerHTML = `<div id="login-container" class="content-section"><h2>Login</h2><input type="text" id="login-number" placeholder="Phone Number"><input type="password" id="login-password" placeholder="Password"><button onclick="loginUser()">Login</button><p style="text-align:center; margin-top:20px;">No account? <a href="#" onclick="toggleForms()">Sign Up</a></p></div><div id="signup-container" class="content-section hidden"><h2>Sign Up</h2><input type="email" id="signup-email" placeholder="Email"><input type="text" id="signup-number" placeholder="Phone Number"><input type="password" id="signup-password" placeholder="Password"><input type="text" id="signup-referral" placeholder="Referral Code (Optional)"><button onclick="signupUser()">Sign Up</button><p style="text-align:center; margin-top:20px;">Have an account? <a href="#" onclick="toggleForms()">Login</a></p></div>`;
-            dashboardContainer.innerHTML = `<div id="home-content" class="content-section"><div class="update-card"><div class="marquee-container"><span class="marquee-text">Wait for new updates</span><span class="marquee-text">Wait for new updates</span></div></div><div class="card"><h3>Current Balance</h3><h2 id="current-balance" style="font-size:2.5rem;color:white;">Rs. 0.00</h2></div><a href="https://wa.me/923262550724" target="_blank" class="whatsapp-card"><i class='bx bxl-whatsapp'></i><h3>Contact on WhatsApp</h3></a><h2>Welcome, <span id="user-email-display"></span>!</h2><p>Manage everything from the sidebar menu.</p></div><div id="deposit-content" class="content-section hidden"><h2>Deposit Funds</h2><p>Send to <strong>03262550724</strong> (Easypaisa/Jazzcash).</p><input type="number" id="deposit-amount" placeholder="Min Amount Rs. 20"><select id="payment-method"><option>Easypaisa</option><option>Jazzcash</option></select><input type="text" id="transaction-id" placeholder="Transaction ID"><input type="text" id="sending-number" placeholder="Your Sending Number"><button onclick="submitDeposit()">Submit</button></div><div id="invest-content" class="content-section hidden"><h2>Investment Plans</h2><div id="investment-plans-container" class="investment-plans"></div></div><div id="task-content" class="content-section hidden"><h2>Daily Tasks</h2><p>Claim daily earnings from your active plans.</p><div id="task-list-container" class="task-list"></div></div><div id="send-content" class="content-section hidden"><h2>Send Money</h2><input type="number" id="withdraw-amount" placeholder="Amount"><select id="withdraw-method"><option>Easypaisa</option><option>Jazzcash</option></select><input type="text" id="withdraw-account" placeholder="Account Number"><button onclick="submitWithdrawal()">Request</button><div style="margin-top: 30px; padding: 15px; border: 1px solid #ddd; border-radius: 8px; background-color: #f9f9f9;">
-    <h3 style="margin-bottom: 15px; color: var(--dark-color);">Withdrawal Information</h3>
-    <p style="margin-bottom: 10px; font-size: 14px; color: var(--text-color);">
-        <strong>Withdrawal Time:</strong> Withdrawals are processed from 9:00 AM to 11:00 PM daily.
-    </p>
-    <p style="margin-bottom: 10px; font-size: 14px; color: var(--text-color);">
-        <strong>Processing Fee:</strong> A 10% fee will be applied to each withdrawal request.
-    </p>
-    <p style="font-size: 14px; color: var(--danger-color);">
-        <strong>Disclaimer:</strong> Please carefully verify the account details you provide. Growth profit Company is not responsible for any losses resulting from incorrect account information entered by the user.
-    </p>
-</div></div><div id="history-content" class="content-section hidden"><h2>Transaction History</h2><h3 style="margin-top:20px">Deposits</h3><div style="overflow-x:auto;"><table><thead><tr><th>Date</th><th>Amount</th><th>Method</th><th>TID</th><th>Status</th></tr></thead><tbody id="deposit-history-table"></tbody></table></div><h3 style="margin-top:30px">Investments</h3><div style="overflow-x:auto;"><table><thead><tr><th>Date</th><th>Plan</th><th>Amount</th><th>Status</th></tr></thead><tbody id="investment-history-table"></tbody></table></div><h3 style="margin-top:30px">Withdrawals</h3><div style="overflow-x:auto;"><table><thead><tr><th>Date</th><th>Amount</th><th>Method</th><th>Account</th><th>Status</th></tr></thead><tbody id="withdrawal-history-table"></tbody></table></div></div><div id="profile-content" class="content-section hidden"><h2>My Profile</h2><p><strong>Email:</strong> <span id="profile-email"></span></p><p><strong>Phone:</strong> <span id="profile-number"></span></p><p><strong>Member Since:</strong> <span id="profile-signup-date"></span></p></div>
-            <div id="team-content" class="content-section hidden"><h2>My Team & Referrals</h2><div class="card" style="background: linear-gradient(135deg, #17a2b8, #1f95a9);"><h3>Your Referral Link</h3><div class="referral-link-box"><span id="user-referral-link">- - -</span><button onclick="copyReferralLink()">Copy</button></div><p style="font-size: 14px; margin-top: 15px;">Share this link with your friends.</p></div><div class="card" style="background: linear-gradient(135deg, #28a745, #218838); margin-top:20px;"><h3>Referral Earnings</h3><h2 id="user-referral-earnings" style="font-size:2.5rem;color:white;">Rs. 0.00</h2></div><h3 style="margin-top:30px">Your Team Members</h3><div style="overflow-x:auto;"><table><thead><tr><th>#</th><th>Email</th><th>Phone Number</th></tr></thead><tbody id="team-members-table"><tr><td colspan="3">Loading team...</td></tr></tbody></table></div></div>`;
+            authContainer.innerHTML = `
+            <div id="login-container" class="content-section">
+                <h2>Login</h2>
+                <input type="text" id="login-number" placeholder="Phone Number">
+                <input type="password" id="login-password" placeholder="Password">
+                <button onclick="loginUser()">Login</button>
+                <p style="text-align:center; margin-top:20px;">No account? <a href="#" onclick="toggleForms()">Sign Up</a></p>
+            </div>
+            <div id="signup-container" class="content-section hidden">
+                <h2>Sign Up</h2>
+                <input type="email" id="signup-email" placeholder="Email">
+                <input type="text" id="signup-number" placeholder="Phone Number">
+                <input type="password" id="signup-password" placeholder="Password">
+                <input type="text" id="signup-referral" placeholder="Referral Code (Optional)">
+                <button onclick="signupUser()">Sign Up</button>
+                <p style="text-align:center; margin-top:20px;">Have an account? <a href="#" onclick="toggleForms()">Login</a></p>
+            </div>`;
+
+            dashboardContainer.innerHTML = `
+            <!-- HOME -->
+            <div id="home-content" class="content-section">
+                <div class="update-card"><div class="marquee-container"><span class="marquee-text">Wait for new updates</span><span class="marquee-text">Wait for new updates</span></div></div>
+                <div class="card">
+                    <h3>Current Balance</h3>
+                    <h2 id="current-balance" style="font-size:2.5rem;color:white;">Rs. 0.00</h2>
+                </div>
+                <a href="https://wa.me/923433335691" target="_blank" class="whatsapp-card">
+                    <i class='bx bxl-whatsapp'></i>
+                    <div><h3>Contact on WhatsApp</h3></div>
+                </a>
+                <a href="https://whatsapp.com/channel/0029VbCXnui2f3EPRt7YWT0f" target="_blank" class="channel-card">
+                    <i class='bx bxl-whatsapp'></i>
+                    <div>
+                        <h3>Join WhatsApp Channel</h3>
+                        <p>Get the latest updates & news</p>
+                    </div>
+                </a>
+                <h2>Welcome, <span id="user-email-display"></span>!</h2>
+                <p>Manage everything from the sidebar menu.</p>
+            </div>
+
+            <!-- DEPOSIT -->
+            <div id="deposit-content" class="content-section hidden">
+                <h2>Deposit Funds</h2>
+                <p style="color:var(--text-color);margin-bottom:15px;">The minimum deposit amount is <strong>Rs. 20 PKR</strong>. Please send your deposit payment via <strong>EasyPaisa only</strong> to the account details given below, then fill the form and upload your payment screenshot.</p>
+
+                <div class="account-details-card">
+                    <div style="display:flex;align-items:center;gap:10px;margin-bottom:15px;position:relative;z-index:1;">
+                        <i class='bx bxl-easypaisa' style="font-size:36px;"></i>
+                        <span style="font-size:20px;font-weight:700;letter-spacing:0.5px;">EasyPaisa</span>
+                    </div>
+                    <div class="acc-row name-row">
+                        <div class="acc-label">Account Name</div>
+                        <div class="acc-value">Taufeeq Ahmed</div>
+                    </div>
+                    <div class="acc-row">
+                        <div class="acc-label">Account Number</div>
+                        <div class="acc-value" style="font-size:26px;letter-spacing:2px;">03262550724</div>
+                    </div>
+                </div>
+
+                <div style="background:#fffbeb;border:1px solid #fde68a;border-radius:8px;padding:12px 15px;margin-bottom:20px;display:flex;align-items:flex-start;gap:10px;">
+                    <i class='bx bx-info-circle' style="color:#f59e0b;font-size:22px;margin-top:2px;flex-shrink:0;"></i>
+                    <p style="font-size:13px;color:#92400e;margin:0;line-height:1.5;">Send payment <strong>only via EasyPaisa</strong> to the above account number. After sending, fill the form below with your Transaction ID and upload the payment screenshot. Your deposit will be verified within a few hours.</p>
+                </div>
+
+                <input type="number" id="deposit-amount" placeholder="Enter Amount (Min Rs. 20)">
+                <input type="text" id="transaction-id" placeholder="Transaction ID (TID)">
+
+                <div class="screenshot-upload-area" id="screenshot-upload-area">
+                    <input type="file" id="screenshot-input" accept="image/*" onchange="handleScreenshotSelect(event)">
+                    <i class='bx bx-cloud-upload'></i>
+                    <p><strong>Upload Payment Screenshot</strong></p>
+                    <p style="font-size:12px;color:#aaa;">Tap to select image (JPG, PNG)</p>
+                    <div class="file-name" id="screenshot-filename"></div>
+                    <img class="screenshot-preview" id="screenshot-preview" alt="Preview">
+                </div>
+
+                <button onclick="submitDeposit()">Submit Deposit Request</button>
+            </div>
+
+            <!-- INVEST -->
+            <div id="invest-content" class="content-section hidden">
+                <h2>Investment Plans</h2>
+                <div id="investment-plans-container" class="investment-plans"></div>
+            </div>
+
+            <!-- TASKS -->
+            <div id="task-content" class="content-section hidden">
+                <h2>Daily Tasks</h2>
+                <p>Claim daily earnings from your active plans.</p>
+                <div id="task-list-container" class="task-list"></div>
+            </div>
+
+            <!-- SEND MONEY -->
+            <div id="send-content" class="content-section hidden">
+                <h2>Send Money</h2>
+                <input type="number" id="withdraw-amount" placeholder="Amount">
+                <select id="withdraw-method"><option>Easypaisa</option><option>Jazzcash</option></select>
+                <input type="text" id="withdraw-account" placeholder="Account Number">
+                <button onclick="submitWithdrawal()">Request</button>
+                <div style="margin-top: 30px; padding: 15px; border: 1px solid #ddd; border-radius: 8px; background-color: #f9f9f9;">
+                    <h3 style="margin-bottom: 15px; color: var(--dark-color);">Withdrawal Information</h3>
+                    <p style="margin-bottom: 10px; font-size: 14px; color: var(--text-color);">
+                        <strong>Withdrawal Time:</strong> Withdrawals are processed from 9:00 AM to 11:00 PM daily.
+                    </p>
+                    <p style="margin-bottom: 10px; font-size: 14px; color: var(--text-color);">
+                        <strong>Processing Fee:</strong> A 10% fee will be applied to each withdrawal request.
+                    </p>
+                    <p style="font-size: 14px; color: var(--danger-color);">
+                        <strong>Disclaimer:</strong> Please carefully verify the account details you provide. Growth profit Company is not responsible for any losses resulting from incorrect account information entered by the user.
+                    </p>
+                </div>
+            </div>
+
+            <!-- HISTORY -->
+            <div id="history-content" class="content-section hidden">
+                <h2>Transaction History</h2>
+                <h3 style="margin-top:20px">Deposits</h3>
+                <div style="overflow-x:auto;"><table><thead><tr><th>Date</th><th>Amount</th><th>Method</th><th>TID</th><th>Status</th></tr></thead><tbody id="deposit-history-table"></tbody></table></div>
+                <h3 style="margin-top:30px">Investments</h3>
+                <div style="overflow-x:auto;"><table><thead><tr><th>Date</th><th>Plan</th><th>Amount</th><th>Status</th></tr></thead><tbody id="investment-history-table"></tbody></table></div>
+                <h3 style="margin-top:30px">Withdrawals</h3>
+                <div style="overflow-x:auto;"><table><thead><tr><th>Date</th><th>Amount</th><th>Method</th><th>Account</th><th>Status</th></tr></thead><tbody id="withdrawal-history-table"></tbody></table></div>
+            </div>
+
+            <!-- PROFILE -->
+            <div id="profile-content" class="content-section hidden">
+                <h2>My Profile</h2>
+                <p><strong>Email:</strong> <span id="profile-email"></span></p>
+                <p><strong>Phone:</strong> <span id="profile-number"></span></p>
+                <p><strong>Member Since:</strong> <span id="profile-signup-date"></span></p>
+            </div>
+
+            <!-- TEAM -->
+            <div id="team-content" class="content-section hidden">
+                <h2>My Team & Referrals</h2>
+                <div class="card" style="background: linear-gradient(135deg, #17a2b8, #1f95a9);">
+                    <h3>Your Referral Link</h3>
+                    <div class="referral-link-box"><span id="user-referral-link">- - -</span><button onclick="copyReferralLink()">Copy</button></div>
+                    <p style="font-size: 14px; margin-top: 15px;">Share this link with your friends.</p>
+                </div>
+                <div class="card" style="background: linear-gradient(135deg, #28a745, #218838); margin-top:20px;">
+                    <h3>Referral Earnings</h3>
+                    <h2 id="user-referral-earnings" style="font-size:2.5rem;color:white;">Rs. 0.00</h2>
+                </div>
+                <h3 style="margin-top:30px">Your Team Members</h3>
+                <div style="overflow-x:auto;"><table><thead><tr><th>#</th><th>Email</th><th>Phone Number</th></tr></thead><tbody id="team-members-table"><tr><td colspan="3">Loading team...</td></tr></tbody></table></div>
+            </div>`;
         }
         initializeHTML();
-
     </script>
 </body>
 </html>
