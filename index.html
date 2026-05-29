@@ -5,14 +5,16 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Growth Profit</title>
     <link href='https://unpkg.com/boxicons@2.1.4/css/boxicons.min.css' rel='stylesheet'>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&family=Playfair+Display:wght@700&family=Great+Vibes&display=swap" rel="stylesheet">
     <style>
-        @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap');
         :root {
             --primary-color: #0d6efd;
+            --primary-light: #e8f0fe;
             --success-color: #198754;
             --danger-color: #dc3545;
+            --warning-color: #f59e0b;
             --body-color: #f0f2f5;
-            --sidebar-color: #FFF;
+            --sidebar-color: #ffffff;
             --text-color: #707070;
             --dark-color: #212529;
             --tran-03: all 0.3s ease;
@@ -21,12 +23,38 @@
         * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Poppins', sans-serif; }
         body { height: 100vh; background-color: var(--body-color); }
         .hidden { display: none !important; }
-        #menu-toggle { display: none; position: fixed; top: 15px; left: 15px; z-index: 1001; font-size: 24px; background: #fff; border-radius: 50%; width: 45px; height: 45px; box-shadow: 0 2px 8px rgba(0,0,0,0.15); cursor: pointer; display: flex; align-items: center; justify-content: center; color: var(--primary-color); transition: var(--tran-03); }
-        #notification-box { position: fixed; top: 20px; left: 50%; transform: translateX(-50%); padding: 12px 25px; border-radius: 8px; color: white; font-size: 16px; z-index: 9999; box-shadow: 0 4px 15px rgba(0,0,0,0.2); transition: top 0.5s ease, opacity 0.5s ease; }
+
+        #page-loader {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background: #fff; z-index: 99999;
+            display: flex; flex-direction: column; align-items: center; justify-content: center;
+            transition: opacity 0.5s ease;
+        }
+        #page-loader.fade-out { opacity: 0; pointer-events: none; }
+        .loader-spinner {
+            width: 50px; height: 50px;
+            border: 4px solid #e8e8e8;
+            border-top: 4px solid var(--primary-color);
+            border-radius: 50%;
+            animation: spin 0.8s linear infinite;
+        }
+        @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+        .loader-text { margin-top: 18px; font-size: 14px; color: var(--text-color); letter-spacing: 1px; }
+
+        .btn-loading { pointer-events: none; opacity: 0.85; }
+        .btn-spinner {
+            display: inline-block; width: 18px; height: 18px;
+            border: 3px solid rgba(255,255,255,0.35);
+            border-top-color: #fff; border-radius: 50%;
+            animation: spin 0.7s linear infinite;
+            vertical-align: middle; margin-right: 8px;
+        }
+
+        #notification-box { position: fixed; top: 20px; left: 50%; transform: translateX(-50%); padding: 12px 25px; border-radius: 8px; color: white; font-size: 16px; z-index: 99998; box-shadow: 0 4px 15px rgba(0,0,0,0.2); transition: top 0.5s ease, opacity 0.5s ease; }
         #notification-box.success { background-color: var(--success-color); }
         #notification-box.danger { background-color: var(--danger-color); }
         #notification-box.hidden { top: -100px; opacity: 0; }
-        .modal-overlay { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0, 0, 0, 0.6); z-index: 10000; display: flex; justify-content: center; align-items: center; opacity: 0; transition: opacity 0.3s; }
+        .modal-overlay { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.6); z-index: 10000; display: flex; justify-content: center; align-items: center; opacity: 0; transition: opacity 0.3s; }
         .modal-overlay:not(.hidden) { opacity: 1; }
         .modal-content { background: #fff; padding: 30px; border-radius: 12px; width: 90%; max-width: 450px; text-align: center; transform: scale(0.9); transition: transform 0.3s; }
         .modal-overlay:not(.hidden) .modal-content { transform: scale(1); }
@@ -37,30 +65,102 @@
         .modal-btn:hover { opacity: 0.9; }
         .modal-btn.confirm { background: var(--success-color); color: white; }
         .modal-btn.cancel { background: #eee; color: var(--text-color); }
-        .sidebar { position: fixed; top: 0; left: 0; height: 100%; width: 250px; padding: 10px 14px; background: var(--sidebar-color); transition: var(--tran-05); z-index: 1000; overflow-y: auto; }
-        .sidebar header { position: relative; }
-        .sidebar .image-text .header-text { display: flex; flex-direction: column; }
-        .sidebar .image { min-width: 60px; border-radius: 6px; display: flex; align-items: center; justify-content: center; }
-        .sidebar .logo-text { font-size: 20px; font-weight: 600; color: var(--dark-color); }
-        .sidebar li { height: 50px; list-style: none; display: flex; align-items: center; margin-top: 10px; }
-        .sidebar li .icon { min-width: 60px; border-radius: 6px; height: 100%; display: flex; align-items: center; justify-content: center; font-size: 20px; }
-        .sidebar li .icon, .sidebar li .text { color: var(--text-color); transition: var(--tran-03); }
-        .sidebar li a { list-style: none; height: 100%; background-color: transparent; display: flex; align-items: center; width: 100%; border-radius: 6px; text-decoration: none; transition: var(--tran-03); }
-        .sidebar li a:hover, .sidebar li a.active { background-color: var(--primary-color); }
-        .sidebar li a:hover .icon, .sidebar li a:hover .text, .sidebar li a.active .icon, .sidebar li a.active .text { color: var(--sidebar-color); }
+
+        .sidebar {
+            position: fixed; top: 0; left: 0; height: 100%; width: 250px;
+            padding: 16px 12px; background: var(--sidebar-color);
+            transition: var(--tran-05); z-index: 1000; overflow-y: auto;
+            border-right: 1px solid #f0f0f0;
+            box-shadow: 2px 0 12px rgba(0,0,0,0.04);
+        }
+        .sidebar header { position: relative; padding: 6px 8px 16px; border-bottom: 1px solid #f0f0f0; margin-bottom: 10px; }
+        .sidebar .image-text { display: flex; align-items: center; gap: 12px; }
+        .sidebar .image { min-width: 42px; width: 42px; height: 42px; border-radius: 12px; background: var(--primary-light); display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+        .sidebar .logo-text { font-family: 'Great Vibes', cursive; font-size: 24px; color: var(--primary-color); line-height: 1; white-space: nowrap; }
+        .sidebar li { height: 46px; list-style: none; display: flex; align-items: center; margin-top: 4px; }
+        .sidebar li .icon { min-width: 44px; border-radius: 10px; height: 100%; display: flex; align-items: center; justify-content: center; font-size: 19px; }
+        .sidebar li .icon, .sidebar li .text { color: var(--text-color); transition: var(--tran-03); font-size: 14px; }
+        .sidebar li a { list-style: none; height: 100%; background-color: transparent; display: flex; align-items: center; width: 100%; border-radius: 10px; text-decoration: none; transition: var(--tran-03); padding: 0 4px; }
+        .sidebar li a:hover { background-color: var(--primary-light); }
+        .sidebar li a:hover .icon, .sidebar li a:hover .text { color: var(--primary-color); }
+        .sidebar li a.active { background-color: var(--primary-color); }
+        .sidebar li a.active .icon, .sidebar li a.active .text { color: #fff; }
         .sidebar .menu-bar { height: 100%; display: flex; flex-direction: column; justify-content: space-between; }
+        .sidebar li a.logout-link:hover { background-color: #fff0f0; }
+        .sidebar li a.logout-link:hover .icon, .sidebar li a.logout-link:hover .text { color: var(--danger-color); }
+
         .main-content { position: relative; left: 250px; height: 100vh; width: calc(100% - 250px); background-color: var(--body-color); transition: var(--tran-05); padding: 20px; overflow-y: auto; }
-        h2 { color: var(--dark-color); margin-bottom: 20px; }
-        .content-section { background: #fff; padding: 25px; border-radius: 12px; box-shadow: 0 4px 8px rgba(0,0,0,0.05); }
-        input, select { width: 100%; padding: 14px; margin-bottom: 15px; border: 1px solid #ddd; border-radius: 8px; font-size: 16px; background: #f9f9f9; }
-        button { width: 100%; padding: 14px; background: linear-gradient(90deg, #0d6efd, #0dcaf0); color: white; border: none; border-radius: 8px; cursor: pointer; font-size: 18px; font-weight: bold; transition: opacity 0.3s; }
-        button:hover { opacity: 0.9; }
-        button:disabled { background: #6c757d; cursor: not-allowed; }
-        .card { background: linear-gradient(135deg, #0d6efd, #6f42c1); color: white; padding: 25px; border-radius: 12px; margin-bottom: 20px; text-align: center; }
+        h2 { color: var(--dark-color); margin-bottom: 20px; font-size: 20px; }
+        .content-section { background: var(--body-color); padding: 0; border-radius: 0; box-shadow: none; border: none; }
+        input, select { width: 100%; padding: 14px; margin-bottom: 15px; border: 2px solid #eee; border-radius: 10px; font-size: 15px; background: #fafafa; transition: all 0.3s; }
+        input:focus, select:focus { outline: none; border-color: var(--primary-color); background: #fff; box-shadow: 0 0 0 3px rgba(13,110,253,0.08); }
+        button { width: 100%; padding: 14px; background: linear-gradient(90deg, #0d6efd, #0dcaf0); color: white; border: none; border-radius: 10px; cursor: pointer; font-size: 16px; font-weight: 600; transition: all 0.3s; letter-spacing: 0.3px; }
+        button:hover { opacity: 0.9; transform: translateY(-1px); box-shadow: 0 4px 15px rgba(13,110,253,0.3); }
+        button:active { transform: translateY(0); }
+        button:disabled { background: #ccc; cursor: not-allowed; transform: none; box-shadow: none; opacity: 1; }
+
+        .auth-wrapper { max-width: 440px; margin: 30px auto; background: #fff; border-radius: 20px; box-shadow: 0 8px 30px rgba(0,0,0,0.07); overflow: hidden; border: 1px solid #f0f0f0; }
+        .auth-header { background: linear-gradient(135deg, #0d6efd 0%, #0dcaf0 100%); padding: 35px 30px 30px; text-align: center; position: relative; overflow: hidden; }
+        .auth-header::before { content: ''; position: absolute; top: -60px; right: -60px; width: 150px; height: 150px; background: rgba(255,255,255,0.1); border-radius: 50%; }
+        .auth-header::after { content: ''; position: absolute; bottom: -40px; left: -30px; width: 110px; height: 110px; background: rgba(255,255,255,0.08); border-radius: 50%; }
+        .auth-header .auth-icon { width: 60px; height: 60px; background: rgba(255,255,255,0.2); border-radius: 16px; display: inline-flex; align-items: center; justify-content: center; margin-bottom: 12px; position: relative; z-index: 1; }
+        .auth-header .auth-icon i { font-size: 30px; color: #fff; }
+        .auth-header h2 { color: #fff; margin: 0; font-size: 22px; font-weight: 600; position: relative; z-index: 1; }
+        .auth-header p { color: rgba(255,255,255,0.85); font-size: 13px; margin: 5px 0 0; position: relative; z-index: 1; }
+        .auth-body { padding: 30px; }
+        .auth-body .input-group { position: relative; margin-bottom: 18px; }
+        .auth-body .input-group i { position: absolute; left: 14px; top: 50%; transform: translateY(-50%); font-size: 20px; color: #bbb; transition: color 0.3s; z-index: 1; }
+        .auth-body .input-group input { width: 100%; padding: 14px 14px 14px 46px; border: 2px solid #eee; border-radius: 12px; font-size: 15px; background: #fafafa; transition: all 0.3s; margin-bottom: 0; }
+        .auth-body .input-group input:focus { outline: none; border-color: var(--primary-color); background: #fff; box-shadow: 0 0 0 4px rgba(13,110,253,0.1); }
+        .auth-body .input-group input:focus + i, .auth-body .input-group input:focus ~ i { color: var(--primary-color); }
+        .auth-body .input-group input::placeholder { color: #aaa; font-size: 14px; }
+        .auth-btn { width: 100%; padding: 15px; background: linear-gradient(135deg, #0d6efd 0%, #0dcaf0 100%); color: white; border: none; border-radius: 12px; cursor: pointer; font-size: 16px; font-weight: 600; transition: all 0.3s; margin-top: 5px; letter-spacing: 0.5px; }
+        .auth-btn:hover { opacity: 1; transform: translateY(-2px); box-shadow: 0 6px 20px rgba(13,110,253,0.35); }
+        .auth-btn:active { transform: translateY(0); }
+        .auth-footer { text-align: center; margin-top: 22px; font-size: 14px; color: var(--text-color); }
+        .auth-footer a { color: var(--primary-color); text-decoration: none; font-weight: 600; }
+        .auth-footer a:hover { text-decoration: underline; }
+        .auth-referral-badge { display: flex; align-items: center; gap: 10px; background: #fffbeb; border: 1px solid #fde68a; border-radius: 10px; padding: 10px 14px; margin-bottom: 18px; font-size: 13px; color: #856404; }
+        .auth-referral-badge i { font-size: 20px; color: #f0a500; flex-shrink: 0; }
+
+        .dash-balance-card {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border-radius: 20px; padding: 30px 25px; margin-bottom: 18px; text-align: center;
+            box-shadow: 0 8px 30px rgba(102,126,234,0.35);
+            position: relative; overflow: hidden;
+        }
+        .dash-balance-card::before { content: ''; position: absolute; top: -80px; right: -60px; width: 200px; height: 200px; background: rgba(255,255,255,0.08); border-radius: 50%; }
+        .dash-balance-card::after { content: ''; position: absolute; bottom: -50px; left: -40px; width: 150px; height: 150px; background: rgba(255,255,255,0.06); border-radius: 50%; }
+        .dash-balance-card .dbc-icon { width: 60px; height: 60px; border-radius: 18px; background: rgba(255,255,255,0.2); display: inline-flex; align-items: center; justify-content: center; margin-bottom: 16px; backdrop-filter: blur(10px); position: relative; z-index: 1; }
+        .dash-balance-card .dbc-icon i { font-size: 30px; color: #fff; }
+        .dash-balance-card .dbc-label { font-size: 13px; color: rgba(255,255,255,0.75); text-transform: uppercase; letter-spacing: 1.5px; margin-bottom: 8px; position: relative; z-index: 1; }
+        .dash-balance-card .dbc-amount { font-size: 34px; font-weight: 700; color: #fff; position: relative; z-index: 1; text-shadow: 0 2px 8px rgba(0,0,0,0.15); }
+
+        .dash-cards-row { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-bottom: 18px; }
+        .dash-action-card { border-radius: 16px; padding: 22px 16px; text-align: center; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; text-decoration: none; transition: all 0.3s; position: relative; overflow: hidden; cursor: pointer; box-shadow: 0 4px 15px rgba(0,0,0,0.08); }
+        .dash-action-card:hover { transform: translateY(-4px); box-shadow: 0 10px 30px rgba(0,0,0,0.15); }
+        .dash-action-card::before { content: ''; position: absolute; top: -30px; right: -30px; width: 90px; height: 90px; background: rgba(255,255,255,0.12); border-radius: 50%; }
+        .dash-action-card::after { content: ''; position: absolute; bottom: -20px; left: -20px; width: 70px; height: 70px; background: rgba(255,255,255,0.08); border-radius: 50%; }
+        .dash-action-card i { font-size: 34px; color: #fff; position: relative; z-index: 1; }
+        .dash-action-card h3 { color: #fff; margin: 0; font-size: 14px; font-weight: 600; position: relative; z-index: 1; }
+        .dash-action-card p { color: rgba(255,255,255,0.8); font-size: 11px; margin: 0; position: relative; z-index: 1; }
+        .whatsapp-card { background: linear-gradient(135deg, #25D366, #128C7E); }
+        .channel-card { background: linear-gradient(135deg, #075E54, #25D366); }
+
+        .dash-welcome-card { background: #fff; border-radius: 16px; padding: 22px 20px; margin-bottom: 18px; box-shadow: 0 2px 12px rgba(0,0,0,0.05); border: 1px solid #f0f0f0; display: flex; align-items: center; gap: 16px; }
+        .dash-welcome-avatar { width: 50px; height: 50px; border-radius: 14px; background: linear-gradient(135deg, #667eea, #764ba2); display: flex; align-items: center; justify-content: center; font-size: 22px; font-weight: 700; color: #fff; flex-shrink: 0; }
+        .dash-welcome-info h3 { font-size: 16px; color: var(--dark-color); margin: 0 0 2px; }
+        .dash-welcome-info p { font-size: 13px; color: var(--text-color); margin: 0; }
+
+        .update-card { background: linear-gradient(135deg, #f59e0b, #d97706); color: white; padding: 14px 0; border-radius: 14px; margin-bottom: 18px; overflow: hidden; white-space: nowrap; box-shadow: 0 4px 15px rgba(245,158,11,0.3); }
+        .marquee-track { display: inline-flex; animation: marquee-scroll 14s linear infinite; }
+        .marquee-text { display: inline-block; padding-right: 80px; font-size: 14px; font-weight: 600; letter-spacing: 0.5px; }
+        @keyframes marquee-scroll { 0% { transform: translateX(0); } 100% { transform: translateX(-50%); } }
+
         .investment-plans, .task-list { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 20px; }
-        .plan-card { background: #fff; border: 1px solid #eee; border-radius: 12px; padding: 0; text-align: center; box-shadow: 0 4px 8px rgba(0,0,0,0.05); transition: transform 0.2s, box-shadow 0.2s; overflow: hidden; position: relative; }
-        .plan-card:hover { transform: translateY(-4px); box-shadow: 0 8px 25px rgba(0,0,0,0.12); }
-        .plan-card-top { padding: 20px 20px 15px; color: white; position: relative; }
+        .plan-card { background: #fff; border: 1px solid #eee; border-radius: 12px; text-align: center; box-shadow: 0 2px 8px rgba(0,0,0,0.04); transition: transform 0.2s, box-shadow 0.2s; overflow: hidden; }
+        .plan-card:hover { transform: translateY(-4px); box-shadow: 0 8px 25px rgba(0,0,0,0.1); }
+        .plan-card-top { padding: 20px 20px 15px; color: white; }
         .plan-card-top .plan-name { font-size: 18px; font-weight: 600; text-shadow: 0 1px 3px rgba(0,0,0,0.3); }
         .plan-card-top .plan-invest { font-size: 30px; font-weight: 700; margin-top: 5px; }
         .plan-card-body { padding: 20px; }
@@ -70,22 +170,7 @@
         .plan-card-body .total-return { background: #f0f8ff; border-radius: 8px; padding: 12px; margin: 12px 0; }
         .plan-card-body .total-return span { color: var(--success-color); font-weight: 700; font-size: 18px; }
         .invest-btn { background: var(--success-color); }
-        .claim-btn:disabled { background: #6c757d; cursor: not-allowed; }
-        .whatsapp-card { background: linear-gradient(135deg, #25D366, #128C7E); color: white; padding: 20px; border-radius: 12px; margin-bottom: 15px; text-align: center; display: flex; align-items: center; justify-content: center; gap: 15px; text-decoration: none; transition: transform 0.2s; }
-        .whatsapp-card:hover { transform: scale(1.02); }
-        .whatsapp-card i { font-size: 36px; }
-        .whatsapp-card h3 { color: white; margin: 0; font-size: 1.1rem; }
-        .channel-card { background: linear-gradient(135deg, #075E54, #128C7E); color: white; padding: 20px; border-radius: 12px; margin-bottom: 20px; text-align: center; display: flex; align-items: center; justify-content: center; gap: 15px; text-decoration: none; transition: transform 0.2s; }
-        .channel-card:hover { transform: scale(1.02); }
-        .channel-card i { font-size: 36px; }
-        .channel-card h3 { color: white; margin: 0; font-size: 1.1rem; }
-        .channel-card p { color: rgba(255,255,255,0.8); font-size: 12px; margin: 4px 0 0 0; }
-        .update-card { background: linear-gradient(135deg, #dc3545, #c82333); color: white; padding: 15px 0; border-radius: 12px; margin-bottom: 20px; overflow: hidden; white-space: nowrap; }
-        .marquee-container { animation: marquee 10s linear infinite; }
-        .marquee-text { display: inline-block; padding-right: 50px; }
-        @keyframes marquee { 0% { transform: translateX(0); } 100% { transform: translateX(-50%); } }
-        .referral-link-box { background: #f1f1f1; border: 1px dashed #ccc; padding: 15px; border-radius: 8px; margin-top: 10px; word-wrap: break-word; color: #333; }
-        .referral-link-box button { width: auto; padding: 8px 15px; font-size: 14px; margin-top: 10px; background: var(--primary-color); }
+
         .account-details-card { background: linear-gradient(135deg, #00c853, #009624); color: white; border-radius: 12px; padding: 20px; margin-bottom: 20px; position: relative; overflow: hidden; }
         .account-details-card::before { content: ''; position: absolute; top: -30px; right: -30px; width: 120px; height: 120px; background: rgba(255,255,255,0.1); border-radius: 50%; }
         .account-details-card::after { content: ''; position: absolute; bottom: -40px; left: -20px; width: 100px; height: 100px; background: rgba(255,255,255,0.08); border-radius: 50%; }
@@ -93,41 +178,203 @@
         .account-details-card .acc-value { font-size: 22px; font-weight: 700; }
         .account-details-card .acc-row { margin-bottom: 12px; position: relative; z-index: 1; }
         .account-details-card .acc-row:last-child { margin-bottom: 0; }
-        .account-details-card .acc-row.name-row .acc-value { font-size: 18px; }
-        .screenshot-upload-area { border: 2px dashed #ccc; border-radius: 12px; padding: 30px 20px; text-align: center; cursor: pointer; transition: all 0.3s; background: #fafafa; margin-bottom: 15px; position: relative; }
+
+        .screenshot-upload-area { border: 2px dashed #ddd; border-radius: 12px; padding: 30px 20px; text-align: center; cursor: pointer; transition: all 0.3s; background: #fafafa; margin-bottom: 15px; position: relative; }
         .screenshot-upload-area:hover { border-color: var(--primary-color); background: #f0f7ff; }
         .screenshot-upload-area.has-file { border-color: var(--success-color); background: #f0fff4; }
-        .screenshot-upload-area i { font-size: 40px; color: #bbb; margin-bottom: 10px; display: block; transition: color 0.3s; }
+        .screenshot-upload-area i { font-size: 40px; color: #ccc; margin-bottom: 10px; display: block; transition: color 0.3s; }
         .screenshot-upload-area:hover i { color: var(--primary-color); }
         .screenshot-upload-area.has-file i { color: var(--success-color); }
         .screenshot-upload-area p { color: var(--text-color); font-size: 14px; margin: 5px 0 0; }
         .screenshot-upload-area .file-name { color: var(--success-color); font-weight: 600; font-size: 14px; margin-top: 8px; word-break: break-all; }
         .screenshot-upload-area input[type="file"] { position: absolute; top: 0; left: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; }
         .screenshot-preview { max-width: 100%; max-height: 200px; border-radius: 8px; margin-top: 10px; display: none; box-shadow: 0 2px 10px rgba(0,0,0,0.1); }
-        @media (max-width: 768px) { #menu-toggle { display: flex; } .sidebar { left: -250px; } .sidebar.open { left: 0; box-shadow: 0 0 25px rgba(0,0,0,0.2); } .main-content { left: 0; width: 100%; padding-top: 80px; } .whatsapp-card, .channel-card { flex-direction: column; text-align: center; gap: 8px; } }
+
+        .history-section-title { display: flex; align-items: center; gap: 10px; margin: 25px 0 14px; font-size: 16px; color: var(--dark-color); }
+        .history-section-title:first-child { margin-top: 0; }
+        .history-section-title i { font-size: 22px; }
+        .history-section-title .hst-count { background: var(--primary-light); color: var(--primary-color); font-size: 11px; font-weight: 700; padding: 2px 10px; border-radius: 20px; }
+        .history-card { background: #fff; border-radius: 14px; padding: 16px 18px; margin-bottom: 12px; box-shadow: 0 2px 8px rgba(0,0,0,0.04); border: 1px solid #f0f0f0; transition: all 0.2s; position: relative; overflow: hidden; }
+        .history-card:hover { box-shadow: 0 6px 20px rgba(0,0,0,0.08); transform: translateY(-2px); }
+        .history-card::before { content: ''; position: absolute; top: 0; left: 0; width: 4px; height: 100%; border-radius: 0 4px 4px 0; }
+        .history-card.status-processing::before { background: var(--warning-color); }
+        .history-card.status-approved::before { background: var(--success-color); }
+        .history-card.status-rejected::before { background: var(--danger-color); }
+        .history-card-top { display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px; }
+        .history-card-amount { font-size: 20px; font-weight: 700; color: var(--dark-color); }
+        .history-status-badge { padding: 4px 14px; border-radius: 20px; font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px; display: inline-flex; align-items: center; gap: 4px; }
+        .history-status-badge.processing { background: #fef3c7; color: #92400e; border: 1px solid #fde68a; }
+        .history-status-badge.approved { background: #d1fae5; color: #065f46; border: 1px solid #a7f3d0; }
+        .history-status-badge.rejected { background: #fee2e2; color: #991b1b; border: 1px solid #fca5a5; }
+        .history-card-details { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+        .history-card-detail { display: flex; flex-direction: column; gap: 1px; }
+        .history-card-detail .hcd-label { font-size: 10px; color: var(--text-color); text-transform: uppercase; letter-spacing: 0.5px; }
+        .history-card-detail .hcd-value { font-size: 13px; font-weight: 600; color: var(--dark-color); }
+        .history-card .history-screenshot-icon { display: inline-flex; align-items: center; gap: 4px; color: var(--primary-color); font-size: 12px; font-weight: 600; margin-top: 10px; cursor: pointer; }
+        .history-card .history-screenshot-icon:hover { text-decoration: underline; }
+        .history-empty-state { text-align: center; padding: 35px 20px; color: var(--text-color); background: #fff; border-radius: 14px; border: 1px solid #f0f0f0; }
+        .history-empty-state i { font-size: 45px; color: #ddd; margin-bottom: 10px; display: block; }
+        .history-empty-state p { font-size: 14px; }
+
+        .team-stats-row { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; margin-bottom: 20px; }
+        .team-stat-card { background: #fff; border: 1px solid #f0f0f0; border-radius: 12px; padding: 16px 14px; text-align: center; box-shadow: 0 2px 6px rgba(0,0,0,0.03); }
+        .team-stat-card .stat-icon { width: 40px; height: 40px; border-radius: 10px; display: inline-flex; align-items: center; justify-content: center; font-size: 20px; color: #fff; margin-bottom: 6px; }
+        .team-stat-card .stat-value { font-size: 20px; font-weight: 700; color: var(--dark-color); }
+        .team-stat-card .stat-label { font-size: 11px; color: var(--text-color); margin-top: 1px; }
+        .referral-link-card { background: #fff; border: 2px solid var(--primary-color); border-radius: 14px; padding: 18px; margin-bottom: 14px; cursor: pointer; transition: all 0.2s; position: relative; }
+        .referral-link-card:hover { background: var(--primary-light); transform: translateY(-2px); box-shadow: 0 4px 15px rgba(13,110,253,0.15); }
+        .referral-link-card .rlc-header { display: flex; align-items: center; gap: 8px; margin-bottom: 10px; }
+        .referral-link-card .rlc-header i { font-size: 20px; color: var(--primary-color); }
+        .referral-link-card .rlc-header span { font-size: 14px; font-weight: 600; color: var(--dark-color); }
+        .referral-link-card .rlc-link { background: #f5f5f5; border-radius: 8px; padding: 10px 14px; font-size: 12px; word-break: break-all; color: var(--text-color); line-height: 1.5; }
+        .referral-link-card .rlc-copy-row { display: flex; align-items: center; justify-content: center; gap: 6px; margin-top: 10px; font-size: 13px; font-weight: 600; color: var(--primary-color); }
+        .referral-link-card .rlc-copy-row i { font-size: 16px; }
+
+        .share-buttons-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-bottom: 20px; }
+        .share-btn { display: flex; align-items: center; justify-content: center; gap: 6px; padding: 12px 8px; border-radius: 10px; text-decoration: none; color: #fff; font-size: 12px; font-weight: 600; transition: all 0.2s; border: none; cursor: pointer; width: 100%; }
+        .share-btn:hover { transform: translateY(-2px); box-shadow: 0 4px 15px rgba(0,0,0,0.15); }
+        .share-btn i { font-size: 18px; }
+        .share-btn.whatsapp { background: #25D366; }
+        .share-btn.sms { background: var(--primary-color); }
+        .share-btn.telegram { background: #0088cc; }
+
+        .team-member-card { background: #fff; border: 1px solid #f0f0f0; border-radius: 12px; padding: 14px 16px; display: flex; align-items: center; gap: 12px; margin-bottom: 10px; box-shadow: 0 1px 4px rgba(0,0,0,0.03); transition: all 0.2s; }
+        .team-member-card:hover { box-shadow: 0 4px 12px rgba(0,0,0,0.07); }
+        .team-member-avatar { width: 42px; height: 42px; border-radius: 12px; display: flex; align-items: center; justify-content: center; font-size: 18px; font-weight: 700; color: #fff; flex-shrink: 0; }
+        .team-member-info { flex: 1; min-width: 0; }
+        .team-member-info .member-email { font-size: 14px; font-weight: 600; color: var(--dark-color); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .team-member-info .member-phone { font-size: 12px; color: var(--text-color); margin-top: 2px; }
+        .team-member-badge { background: #e8f5e9; color: var(--success-color); font-size: 10px; font-weight: 600; padding: 3px 8px; border-radius: 20px; white-space: nowrap; }
+        .team-empty-state { text-align: center; padding: 35px 20px; color: var(--text-color); }
+        .team-empty-state i { font-size: 45px; color: #ddd; margin-bottom: 10px; display: block; }
+        .team-empty-state p { font-size: 14px; }
+
+        .claim-all-bar { background: #fff; border: 2px solid var(--success-color); border-radius: 14px; padding: 16px 20px; margin-bottom: 18px; display: flex; align-items: center; justify-content: space-between; box-shadow: 0 2px 8px rgba(25,135,84,0.08); }
+        .claim-all-bar .cab-info h3 { font-size: 15px; font-weight: 700; margin: 0; color: var(--dark-color); }
+        .claim-all-bar .cab-info p { font-size: 12px; color: var(--text-color); margin: 2px 0 0; }
+        .claim-all-bar .cab-btn { background: var(--success-color); color: #fff; padding: 10px 20px; border-radius: 10px; font-size: 13px; font-weight: 700; cursor: pointer; transition: all 0.3s; white-space: nowrap; width: auto; border: none; }
+        .claim-all-bar .cab-btn:hover { box-shadow: 0 4px 15px rgba(25,135,84,0.3); transform: translateY(-1px); }
+        .claim-all-bar .cab-btn:disabled { background: #ddd; color: #999; cursor: not-allowed; transform: none; box-shadow: none; }
+        .task-card { background: #fff; border: 1px solid #f0f0f0; border-radius: 14px; text-align: left; box-shadow: 0 2px 8px rgba(0,0,0,0.04); transition: all 0.2s; overflow: hidden; }
+        .task-card:hover { box-shadow: 0 6px 20px rgba(0,0,0,0.08); transform: translateY(-2px); }
+        .task-card-header { padding: 14px 18px; display: flex; align-items: center; justify-content: space-between; }
+        .task-card-header .tch-left h4 { color: #fff; font-size: 15px; font-weight: 700; margin: 0; }
+        .task-card-header .tch-left span { color: rgba(255,255,255,0.8); font-size: 11px; }
+        .task-card-header .tch-earning { background: rgba(255,255,255,0.25); padding: 5px 12px; border-radius: 20px; color: #fff; font-size: 13px; font-weight: 700; }
+        .task-card-body { padding: 14px 18px; }
+        .task-card-body .task-timer { font-size: 12px; color: var(--text-color); margin-bottom: 12px; display: flex; align-items: center; gap: 5px; }
+        .task-card-body .task-timer i { font-size: 15px; }
+        .task-card-body .task-timer.ready { color: var(--success-color); font-weight: 600; }
+        .task-card-body .claim-single-btn { width: 100%; padding: 11px; border: none; border-radius: 8px; font-size: 13px; font-weight: 700; cursor: pointer; transition: all 0.3s; }
+        .task-card-body .claim-single-btn.ready { background: var(--success-color); color: #fff; }
+        .task-card-body .claim-single-btn.ready:hover { box-shadow: 0 3px 12px rgba(25,135,84,0.3); }
+        .task-card-body .claim-single-btn.waiting { background: #f0f0f0; color: #bbb; cursor: not-allowed; }
+
+        .profile-hero { background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); border-radius: 16px; padding: 35px 30px 30px; text-align: center; color: #fff; position: relative; overflow: hidden; margin-bottom: 25px; }
+        .profile-hero::before { content: ''; position: absolute; top: -50px; right: -50px; width: 160px; height: 160px; background: rgba(255,255,255,0.08); border-radius: 50%; }
+        .profile-hero::after { content: ''; position: absolute; bottom: -60px; left: -30px; width: 130px; height: 130px; background: rgba(255,255,255,0.06); border-radius: 50%; }
+        .profile-avatar-wrapper { position: relative; display: inline-block; margin-bottom: 14px; z-index: 1; }
+        .profile-avatar { width: 90px; height: 90px; border-radius: 24px; background: rgba(255,255,255,0.2); display: flex; align-items: center; justify-content: center; font-size: 40px; font-weight: 700; color: #fff; border: 3px solid rgba(255,255,255,0.4); position: relative; z-index: 1; }
+        .profile-avatar-ring { position: absolute; top: -6px; left: -6px; width: 102px; height: 102px; border-radius: 27px; border: 2px dashed rgba(255,255,255,0.3); animation: spin-ring 12s linear infinite; }
+        @keyframes spin-ring { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+        .profile-hero h2 { color: #fff; margin: 0; font-size: 22px; font-weight: 600; position: relative; z-index: 1; }
+        .profile-hero p { color: rgba(255,255,255,0.8); font-size: 13px; margin: 4px 0 0; position: relative; z-index: 1; }
+        .profile-fields { display: grid; gap: 12px; }
+        .profile-field-card { background: #fff; border: 1px solid #f0f0f0; border-radius: 12px; padding: 16px 18px; display: flex; align-items: center; gap: 14px; box-shadow: 0 1px 4px rgba(0,0,0,0.03); transition: all 0.2s; }
+        .profile-field-card:hover { box-shadow: 0 4px 12px rgba(0,0,0,0.06); }
+        .profile-field-icon { width: 44px; height: 44px; border-radius: 12px; display: flex; align-items: center; justify-content: center; font-size: 20px; color: #fff; flex-shrink: 0; }
+        .profile-field-info { flex: 1; min-width: 0; }
+        .profile-field-info .pf-label { font-size: 11px; color: var(--text-color); text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 2px; }
+        .profile-field-info .pf-value { font-size: 14px; font-weight: 600; color: var(--dark-color); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+        .ss-modal-overlay { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.85); z-index: 20000; display: flex; justify-content: center; align-items: center; cursor: zoom-out; opacity: 0; transition: opacity 0.3s; }
+        .ss-modal-overlay:not(.hidden) { opacity: 1; }
+        .ss-modal-overlay img { max-width: 92%; max-height: 90vh; border-radius: 12px; box-shadow: 0 10px 40px rgba(0,0,0,0.5); }
+
+        #menu-toggle {
+            position: fixed; top: 15px; left: 15px; z-index: 1100;
+            font-size: 24px; background: #fff; border-radius: 50%;
+            width: 42px; height: 42px; box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+            cursor: pointer; align-items: center; justify-content: center;
+            color: var(--primary-color); transition: all 0.3s ease; border: 1px solid #eee;
+        }
+
+        @media (max-width: 768px) {
+            #menu-toggle { display: flex; }
+            .sidebar { left: -250px; box-shadow: none; }
+            .sidebar.open { left: 0; box-shadow: 4px 0 25px rgba(0,0,0,0.1); }
+            .main-content { left: 0; width: 100%; padding: 20px 15px; padding-top: 75px; }
+            .dash-cards-row { grid-template-columns: 1fr; gap: 12px; }
+            .dash-balance-card .dbc-amount { font-size: 28px; }
+            .claim-all-bar { flex-direction: column; gap: 10px; text-align: center; }
+            .claim-all-bar .cab-btn { width: 100%; }
+            .share-buttons-row { grid-template-columns: repeat(3, 1fr); gap: 8px; }
+            .share-btn { padding: 10px 6px; font-size: 11px; }
+            .share-btn i { font-size: 16px; }
+            .history-card-details { grid-template-columns: 1fr; }
+        }
     </style>
 </head>
 <body>
+    <div id="page-loader">
+        <div class="loader-spinner"></div>
+        <div class="loader-text">Loading...</div>
+    </div>
     <div id="notification-box" class="hidden"></div>
     <div id="menu-toggle" class="hidden"><i class='bx bx-menu'></i></div>
     <nav class="sidebar">
-        <header> <div class="image-text"> <span class="image"><i class='bx bxl-firebase' style="font-size: 30px; color: #ffcb2b;"></i></span> <div class="text logo-text"><span class="name">Growth Profit</span></div> </div> </header>
-        <div class="menu-bar"> <div class="menu"> <ul class="menu-links"> <li><a href="#" class="active" onclick="showSection('home', this)"><i class='bx bx-home-alt icon'></i><span class="text">Dashboard</span></a></li> <li><a href="#" onclick="showSection('deposit', this)"><i class='bx bx-wallet icon'></i><span class="text">Deposit</span></a></li> <li><a href="#" onclick="showSection('invest', this)"><i class='bx bx-trending-up icon'></i><span class="text">Investment</span></a></li> <li><a href="#" onclick="showSection('task', this)"><i class='bx bx-task icon'></i><span class="text">Tasks</span></a></li> <li><a href="#" onclick="showSection('send', this)"><i class='bx bx-send icon'></i><span class="text">Send Money</span></a></li> <li><a href="#" onclick="showSection('history', this)"><i class='bx bx-history icon'></i><span class="text">History</span></a></li> <li><a href="#" onclick="showSection('profile', this)"><i class='bx bx-user icon'></i><span class="text">Profile</span></a></li>
-        <li><a href="#" onclick="showSection('team', this)"><i class='bx bx-group icon'></i><span class="text">My Team</span></a></li>
-        <li><a href="#" onclick="logoutUser()"><i class='bx bx-log-out icon'></i><span class="text">Logout</span></a></li> </ul> </div> </div>
+        <header>
+            <div class="image-text">
+                <span class="image"><i class='bx bxl-firebase' style="font-size: 22px; color: var(--primary-color);"></i></span>
+                <div class="text logo-text">Growth Profit</div>
+            </div>
+        </header>
+        <div class="menu-bar">
+            <div class="menu">
+                <ul class="menu-links">
+                    <li><a href="#" class="active" onclick="showSection('home', this)"><i class='bx bx-home-alt icon'></i><span class="text">Dashboard</span></a></li>
+                    <li><a href="#" onclick="showSection('deposit', this)"><i class='bx bx-wallet icon'></i><span class="text">Deposit</span></a></li>
+                    <li><a href="#" onclick="showSection('invest', this)"><i class='bx bx-trending-up icon'></i><span class="text">Plan</span></a></li>
+                    <li><a href="#" onclick="showSection('task', this)"><i class='bx bx-task icon'></i><span class="text">Tasks</span></a></li>
+                    <li><a href="#" onclick="showSection('send', this)"><i class='bx bx-send icon'></i><span class="text">Withdrawal</span></a></li>
+                    <li><a href="#" onclick="showSection('history', this)"><i class='bx bx-history icon'></i><span class="text">History</span></a></li>
+                    <li><a href="#" onclick="showSection('profile', this)"><i class='bx bx-user icon'></i><span class="text">Profile</span></a></li>
+                    <li><a href="#" onclick="showSection('team', this)"><i class='bx bx-group icon'></i><span class="text">My Team</span></a></li>
+                    <li><a href="#" class="logout-link" onclick="logoutUser()"><i class='bx bx-log-out icon'></i><span class="text">Logout</span></a></li>
+                </ul>
+            </div>
+        </div>
     </nav>
     <section class="main-content">
         <div id="auth-section" style="max-width: 450px; margin: 20px auto;"></div>
         <div id="dashboard-container" class="hidden"></div>
     </section>
     <div id="confirmation-modal" class="modal-overlay hidden">
-        <div class="modal-content"> <h3 id="modal-title">Confirm Investment</h3> <p id="modal-text">Are you sure you want to invest?</p> <div class="modal-buttons"> <button id="modal-cancel-btn" class="modal-btn cancel">Cancel</button> <button id="modal-confirm-btn" class="modal-btn confirm">Confirm</button> </div> </div>
+        <div class="modal-content">
+            <h3 id="modal-title">Confirm Investment</h3>
+            <p id="modal-text">Are you sure you want to invest?</p>
+            <div class="modal-buttons">
+                <button id="modal-cancel-btn" class="modal-btn cancel">Cancel</button>
+                <button id="modal-confirm-btn" class="modal-btn confirm">Confirm</button>
+            </div>
+        </div>
+    </div>
+    <div id="ss-modal" class="ss-modal-overlay hidden" onclick="this.classList.add('hidden')">
+        <img id="ss-modal-img" src="" alt="Screenshot">
     </div>
 
     <script src="https://www.gstatic.com/firebasejs/8.6.1/firebase-app.js"></script>
     <script src="https://www.gstatic.com/firebasejs/8.6.1/firebase-auth.js"></script>
     <script src="https://www.gstatic.com/firebasejs/8.6.1/firebase-database.js"></script>
     <script>
+        window.addEventListener('load', () => {
+            setTimeout(() => {
+                const loader = document.getElementById('page-loader');
+                loader.classList.add('fade-out');
+                setTimeout(() => loader.remove(), 600);
+            }, 800);
+        });
+
         const firebaseConfig = {
             apiKey: "AIzaSyBapeJ4v7gy6ja3iHMnr6xbIBVcmqV3nT8",
             authDomain: "watbuy-ffd8a.firebaseapp.com",
@@ -142,82 +389,35 @@
         let currentUser = null;
         let countdownIntervals = {};
         let selectedScreenshotBase64 = null;
+        let activeTaskKeys = {};
+        let depositScreenshots = {};
 
         const investmentPlans = [
-            { id: 1, name: "Plan 1", invest: 20, daily: 2.1, validity: 60 },
-            { id: 2, name: "Plan 2", invest: 50, daily: 4.1, validity: 60 },
-            { id: 3, name: "Plan 3", invest: 70, daily: 5.9, validity: 60 },
-            { id: 4, name: "Plan 4", invest: 100, daily: 7.7, validity: 60 },
-            { id: 5, name: "Plan 5", invest: 130, daily: 10.1, validity: 60 },
-            { id: 6, name: "Plan 6", invest: 150, daily: 11.1, validity: 60 },
-            { id: 7, name: "Plan 7", invest: 170, daily: 12.3, validity: 60 },
-            { id: 8, name: "Plan 8", invest: 200, daily: 14.3, validity: 60 },
-            { id: 9, name: "Plan 9", invest: 250, daily: 17.9, validity: 60 },
-            { id: 10, name: "Plan 10", invest: 300, daily: 21.4, validity: 60 },
-            { id: 11, name: "Plan 11", invest: 350, daily: 25.1, validity: 60 },
-            { id: 12, name: "Plan 12", invest: 380, daily: 28.1, validity: 60 },
-            { id: 13, name: "Plan 13", invest: 400, daily: 29.1, validity: 60 },
-            { id: 14, name: "Plan 14", invest: 450, daily: 32.1, validity: 60 },
-            { id: 15, name: "Plan 15", invest: 500, daily: 35.7, validity: 60 },
-            { id: 16, name: "Plan 16", invest: 550, daily: 39.3, validity: 60 },
-            { id: 17, name: "Plan 17", invest: 600, daily: 42.9, validity: 60 },
-            { id: 18, name: "Plan 18", invest: 700, daily: 50.1, validity: 60 },
-            { id: 19, name: "Plan 19", invest: 800, daily: 57.2, validity: 60 },
-            { id: 20, name: "Plan 20", invest: 900, daily: 64.3, validity: 60 },
-            { id: 21, name: "Plan 21", invest: 1000, daily: 71.4, validity: 60 },
-            { id: 22, name: "Plan 22", invest: 1200, daily: 85.7, validity: 60 },
-            { id: 23, name: "Plan 23", invest: 1400, daily: 99.9, validity: 60 },
-            { id: 24, name: "Plan 24", invest: 1600, daily: 114.3, validity: 60 },
-            { id: 25, name: "Plan 25", invest: 1800, daily: 128.6, validity: 60 },
-            { id: 26, name: "Plan 26", invest: 2000, daily: 142.9, validity: 60 },
-            { id: 27, name: "Plan 27", invest: 2500, daily: 178.6, validity: 60 },
-            { id: 28, name: "Plan 28", invest: 3000, daily: 214.3, validity: 60 },
-            { id: 29, name: "Plan 29", invest: 4000, daily: 285.8, validity: 60 },
-            { id: 30, name: "Plan 30", invest: 5000, daily: 357.2, validity: 60 },
-            { id: 31, name: "Plan 31", invest: 7000, daily: 500.1, validity: 60 },
-            { id: 32, name: "Plan 32", invest: 9000, daily: 642.9, validity: 60 }
+            {id:1,name:"Plan 1",invest:20,daily:2.1,validity:60},{id:2,name:"Plan 2",invest:50,daily:4.1,validity:60},{id:3,name:"Plan 3",invest:70,daily:5.9,validity:60},{id:4,name:"Plan 4",invest:100,daily:7.7,validity:60},{id:5,name:"Plan 5",invest:130,daily:10.1,validity:60},{id:6,name:"Plan 6",invest:150,daily:11.1,validity:60},{id:7,name:"Plan 7",invest:170,daily:12.3,validity:60},{id:8,name:"Plan 8",invest:200,daily:14.3,validity:60},{id:9,name:"Plan 9",invest:250,daily:17.9,validity:60},{id:10,name:"Plan 10",invest:300,daily:21.4,validity:60},{id:11,name:"Plan 11",invest:350,daily:25.1,validity:60},{id:12,name:"Plan 12",invest:380,daily:28.1,validity:60},{id:13,name:"Plan 13",invest:400,daily:29.1,validity:60},{id:14,name:"Plan 14",invest:450,daily:32.1,validity:60},{id:15,name:"Plan 15",invest:500,daily:35.7,validity:60},{id:16,name:"Plan 16",invest:550,daily:39.3,validity:60},{id:17,name:"Plan 17",invest:600,daily:42.9,validity:60},{id:18,name:"Plan 18",invest:700,daily:50.1,validity:60},{id:19,name:"Plan 19",invest:800,daily:57.2,validity:60},{id:20,name:"Plan 20",invest:900,daily:64.3,validity:60},{id:21,name:"Plan 21",invest:1000,daily:71.4,validity:60},{id:22,name:"Plan 22",invest:1200,daily:85.7,validity:60},{id:23,name:"Plan 23",invest:1400,daily:99.9,validity:60},{id:24,name:"Plan 24",invest:1600,daily:114.3,validity:60},{id:25,name:"Plan 25",invest:1800,daily:128.6,validity:60},{id:26,name:"Plan 26",invest:2000,daily:142.9,validity:60},{id:27,name:"Plan 27",invest:2500,daily:178.6,validity:60},{id:28,name:"Plan 28",invest:3000,daily:214.3,validity:60},{id:29,name:"Plan 29",invest:4000,daily:285.8,validity:60},{id:30,name:"Plan 30",invest:5000,daily:357.2,validity:60},{id:31,name:"Plan 31",invest:7000,daily:500.1,validity:60},{id:32,name:"Plan 32",invest:9000,daily:642.9,validity:60}
         ];
-
-        const planGradients = [
-            'linear-gradient(135deg, #667eea, #764ba2)',
-            'linear-gradient(135deg, #f093fb, #f5576c)',
-            'linear-gradient(135deg, #4facfe, #00f2fe)',
-            'linear-gradient(135deg, #43e97b, #38f9d7)',
-            'linear-gradient(135deg, #fa709a, #fee140)',
-            'linear-gradient(135deg, #a18cd1, #fbc2eb)',
-            'linear-gradient(135deg, #fccb90, #d57eeb)',
-            'linear-gradient(135deg, #e0c3fc, #8ec5fc)',
-            'linear-gradient(135deg, #f5576c, #ff6a00)',
-            'linear-gradient(135deg, #13547a, #80d0c7)',
-            'linear-gradient(135deg, #ff0844, #ffb199)',
-            'linear-gradient(135deg, #764ba2, #667eea)',
-            'linear-gradient(135deg, #00f2fe, #4facfe)',
-            'linear-gradient(135deg, #38f9d7, #43e97b)',
-            'linear-gradient(135deg, #fee140, #fa709a)',
-            'linear-gradient(135deg, #fbc2eb, #a18cd1)',
-            'linear-gradient(135deg, #d57eeb, #fccb90)',
-            'linear-gradient(135deg, #8ec5fc, #e0c3fc)',
-            'linear-gradient(135deg, #ff6a00, #f5576c)',
-            'linear-gradient(135deg, #80d0c7, #13547a)',
-            'linear-gradient(135deg, #ffb199, #ff0844)',
-            'linear-gradient(135deg, #667eea, #764ba2)',
-            'linear-gradient(135deg, #4facfe, #00f2fe)',
-            'linear-gradient(135deg, #43e97b, #38f9d7)',
-            'linear-gradient(135deg, #fa709a, #fee140)',
-            'linear-gradient(135deg, #a18cd1, #fbc2eb)',
-            'linear-gradient(135deg, #fccb90, #d57eeb)',
-            'linear-gradient(135deg, #e0c3fc, #8ec5fc)',
-            'linear-gradient(135deg, #f5576c, #ff6a00)',
-            'linear-gradient(135deg, #13547a, #80d0c7)',
-            'linear-gradient(135deg, #ff0844, #ffb199)',
-            'linear-gradient(135deg, #764ba2, #667eea)'
-        ];
+        const planGradients = ['linear-gradient(135deg,#667eea,#764ba2)','linear-gradient(135deg,#f093fb,#f5576c)','linear-gradient(135deg,#4facfe,#00f2fe)','linear-gradient(135deg,#43e97b,#38f9d7)','linear-gradient(135deg,#fa709a,#fee140)','linear-gradient(135deg,#a18cd1,#fbc2eb)','linear-gradient(135deg,#fccb90,#d57eeb)','linear-gradient(135deg,#e0c3fc,#8ec5fc)','linear-gradient(135deg,#f5576c,#ff6a00)','linear-gradient(135deg,#13547a,#80d0c7)','linear-gradient(135deg,#ff0844,#ffb199)','linear-gradient(135deg,#764ba2,#667eea)','linear-gradient(135deg,#00f2fe,#4facfe)','linear-gradient(135deg,#38f9d7,#43e97b)','linear-gradient(135deg,#fee140,#fa709a)','linear-gradient(135deg,#fbc2eb,#a18cd1)','linear-gradient(135deg,#d57eeb,#fccb90)','linear-gradient(135deg,#8ec5fc,#e0c3fc)','linear-gradient(135deg,#ff6a00,#f5576c)','linear-gradient(135deg,#80d0c7,#13547a)','linear-gradient(135deg,#ffb199,#ff0844)','linear-gradient(135deg,#667eea,#764ba2)','linear-gradient(135deg,#4facfe,#00f2fe)','linear-gradient(135deg,#43e97b,#38f9d7)','linear-gradient(135deg,#fa709a,#fee140)','linear-gradient(135deg,#a18cd1,#fbc2eb)','linear-gradient(135deg,#fccb90,#d57eeb)','linear-gradient(135deg,#e0c3fc,#8ec5fc)','linear-gradient(135deg,#f5576c,#ff6a00)','linear-gradient(135deg,#13547a,#80d0c7)','linear-gradient(135deg,#ff0844,#ffb199)','linear-gradient(135deg,#764ba2,#667eea)'];
+        const taskHeaderGradients = ['linear-gradient(135deg,#667eea,#764ba2)','linear-gradient(135deg,#f093fb,#f5576c)','linear-gradient(135deg,#4facfe,#00f2fe)','linear-gradient(135deg,#43e97b,#38f9d7)','linear-gradient(135deg,#fa709a,#fee140)','linear-gradient(135deg,#a18cd1,#fbc2eb)','linear-gradient(135deg,#fccb90,#d57eeb)','linear-gradient(135deg,#f5576c,#ff6a00)','linear-gradient(135deg,#13547a,#80d0c7)','linear-gradient(135deg,#ff0844,#ffb199)'];
+        const memberAvatarColors = ['linear-gradient(135deg,#667eea,#764ba2)','linear-gradient(135deg,#f093fb,#f5576c)','linear-gradient(135deg,#4facfe,#00f2fe)','linear-gradient(135deg,#43e97b,#38f9d7)','linear-gradient(135deg,#fa709a,#fee140)','linear-gradient(135deg,#a18cd1,#fbc2eb)','linear-gradient(135deg,#fccb90,#d57eeb)','linear-gradient(135deg,#13547a,#80d0c7)'];
 
         const sidebar = document.querySelector('.sidebar');
         const menuToggle = document.getElementById('menu-toggle');
         const authContainer = document.getElementById('auth-section');
         const dashboardContainer = document.getElementById('dashboard-container');
-        menuToggle.addEventListener('click', () => sidebar.classList.toggle('open'));
+        menuToggle.addEventListener('click', () => {
+            sidebar.classList.toggle('open');
+        });
+
+        function maskPhone(phone) {
+            if (!phone || phone.length < 6) return phone || 'N/A';
+            return phone.substring(0, 3) + '××××××' + phone.substring(phone.length - 2);
+        }
+
+        function viewScreenshot(key) {
+            const src = depositScreenshots[key];
+            if (!src) return;
+            document.getElementById('ss-modal-img').src = src;
+            document.getElementById('ss-modal').classList.remove('hidden');
+        }
 
         auth.onAuthStateChanged(user => {
             if (user) {
@@ -228,20 +428,12 @@
                 menuToggle.classList.remove('hidden');
                 setupModalListener();
                 showSection('home', document.querySelector('.sidebar a'));
-                loadUserData();
-                loadInvestmentPlans();
-                loadTasks();
-                loadHistory();
-                loadTeamData();
+                loadUserData(); loadInvestmentPlans(); loadTasks(); loadHistory(); loadTeamData();
             } else {
-                currentUser = null;
-                selectedScreenshotBase64 = null;
-                authContainer.classList.remove('hidden');
-                dashboardContainer.classList.add('hidden');
-                menuToggle.classList.add('hidden');
+                currentUser = null; selectedScreenshotBase64 = null; activeTaskKeys = {}; depositScreenshots = {};
+                authContainer.classList.remove('hidden'); dashboardContainer.classList.add('hidden'); menuToggle.classList.add('hidden');
                 if (sidebar.classList.contains('open')) sidebar.classList.remove('open');
-                Object.values(countdownIntervals).forEach(clearInterval);
-                countdownIntervals = {};
+                Object.values(countdownIntervals).forEach(clearInterval); countdownIntervals = {};
                 checkForReferralCodeInURL();
             }
         });
@@ -253,51 +445,40 @@
         const modalCancelBtn = document.getElementById('modal-cancel-btn');
         function hideConfirmation() { modal.classList.add('hidden'); }
         modalCancelBtn.addEventListener('click', hideConfirmation);
-        modal.addEventListener('click', (e) => { if (e.target === modal) { hideConfirmation(); } });
+        modal.addEventListener('click', e => { if (e.target === modal) hideConfirmation(); });
 
         function setupModalListener() {
-            const newConfirmBtn = modalConfirmBtn.cloneNode(true);
-            modalConfirmBtn.parentNode.replaceChild(newConfirmBtn, modalConfirmBtn);
-            newConfirmBtn.addEventListener('click', () => {
-                const planIdToInvest = newConfirmBtn.dataset.planId;
-                if (!planIdToInvest) return;
-                const plan = investmentPlans.find(p => p.id == planIdToInvest);
-                if (!plan) return;
+            const nb = modalConfirmBtn.cloneNode(true);
+            modalConfirmBtn.parentNode.replaceChild(nb, modalConfirmBtn);
+            nb.addEventListener('click', () => {
+                const pid = nb.dataset.planId; if (!pid) return;
+                const plan = investmentPlans.find(p => p.id == pid); if (!plan) return;
                 hideConfirmation();
-                const userRef = db.ref('users/' + currentUser.uid);
-                userRef.transaction(currentData => {
-                    if (currentData && currentData.balance >= plan.invest) {
-                        currentData.balance -= plan.invest;
-                        return currentData;
-                    }
-                    return;
+                addBtnLoading(nb, 'Processing...');
+                db.ref('users/' + currentUser.uid).transaction(cd => {
+                    if (cd && cd.balance >= plan.invest) { cd.balance -= plan.invest; return cd; } return;
                 }, (error, committed) => {
-                    if (error) { showNotification("An error occurred. Please try again.", "danger"); }
+                    removeBtnLoading(nb);
+                    if (error) showNotification("An error occurred.", "danger");
                     else if (committed) {
-                        const invData = { userId: currentUser.uid, planName: plan.name, amount: plan.invest, dailyEarning: plan.daily, validity: plan.validity, status: 'approved', date: new Date().toISOString(), lastClaimed: 0 };
-                        db.ref('investments').push(invData).then(() => {
-                            showNotification("Plan activated successfully!");
-                            handleReferralCommission(plan.invest);
-                            loadInvestmentPlans();
-                            showSection('task', document.querySelector("a[onclick*='task']"));
+                        db.ref('investments').push({ userId: currentUser.uid, planName: plan.name, amount: plan.invest, dailyEarning: plan.daily, validity: plan.validity, status: 'approved', date: new Date().toISOString(), lastClaimed: 0 }).then(() => {
+                            showNotification("Plan activated successfully!"); handleReferralCommission(plan.invest); loadInvestmentPlans(); showSection('task', document.querySelector("a[onclick*='task']"));
                         });
-                    } else { showNotification("Insufficient balance.", "danger"); }
+                    } else showNotification("Insufficient balance.", "danger");
                 });
             });
         }
 
         function showNotification(message, type = 'success') {
-            const notificationBox = document.getElementById('notification-box');
-            notificationBox.innerText = message;
-            notificationBox.className = type;
-            notificationBox.classList.remove('hidden');
-            setTimeout(() => { notificationBox.classList.add('hidden'); }, 3000);
+            const nb = document.getElementById('notification-box');
+            nb.innerText = message; nb.className = type; nb.classList.remove('hidden');
+            setTimeout(() => nb.classList.add('hidden'), 3000);
         }
-        function showSection(sectionId, navLink) {
+        function showSection(id, nav) {
             document.querySelectorAll('#dashboard-container > div').forEach(s => s.classList.add('hidden'));
-            document.getElementById(sectionId + '-content').classList.remove('hidden');
+            document.getElementById(id + '-content').classList.remove('hidden');
             document.querySelectorAll('.sidebar .menu-links a').forEach(a => a.classList.remove('active'));
-            if (navLink) navLink.classList.add('active');
+            if (nav) nav.classList.add('active');
             if (window.innerWidth <= 768 && sidebar.classList.contains('open')) sidebar.classList.remove('open');
         }
         function toggleForms() {
@@ -307,602 +488,465 @@
 
         function loadUserData() {
             db.ref('users/' + currentUser.uid).on('value', snap => {
-                const data = snap.val();
-                if (data) {
-                    document.getElementById('current-balance').innerText = `Rs. ${parseFloat(data.balance || 0).toFixed(2)}`;
-                    document.getElementById('user-email-display').innerText = data.email;
-                    document.getElementById('profile-email').innerText = data.email;
-                    document.getElementById('profile-number').innerText = data.number;
-                    if (data.signupDate) {
-                        const signupDate = new Date(data.signupDate);
-                        document.getElementById('profile-signup-date').innerText = signupDate.toLocaleString('en-GB', { year: 'numeric', month: 'long', day: 'numeric' });
-                    }
-                }
+                const d = snap.val(); if (!d) return;
+                document.getElementById('current-balance').innerText = `Rs. ${parseFloat(d.balance || 0).toFixed(2)}`;
+                document.getElementById('user-email-display').innerText = d.email;
+                document.getElementById('profile-email').innerText = d.email;
+                document.getElementById('profile-number').innerText = maskPhone(d.number);
+                document.getElementById('profile-name-display').innerText = d.email;
+                const ai = document.getElementById('profile-avatar-initial');
+                if (ai && d.email) ai.innerText = d.email.charAt(0).toUpperCase();
+                const hai = document.getElementById('home-avatar-initial');
+                if (hai && d.email) hai.innerText = d.email.charAt(0).toUpperCase();
+                if (d.signupDate) document.getElementById('profile-signup-date').innerText = new Date(d.signupDate).toLocaleString('en-GB', { year: 'numeric', month: 'long', day: 'numeric' });
+                if (d.referralCode) document.getElementById('profile-ref-code').innerText = d.referralCode;
             });
-        };
+        }
+
+        function addBtnLoading(btn, text) {
+            if (!btn) return;
+            btn._origHTML = btn.innerHTML;
+            btn.classList.add('btn-loading');
+            btn.disabled = true;
+            btn.innerHTML = '<span class="btn-spinner"></span> ' + (text || 'Loading...');
+        }
+        function removeBtnLoading(btn) {
+            if (!btn) return;
+            btn.classList.remove('btn-loading');
+            btn.disabled = false;
+            btn.innerHTML = btn._origHTML || 'Submit';
+        }
 
         function signupUser() {
             const email = document.getElementById('signup-email').value;
             const number = document.getElementById('signup-number').value;
             const password = document.getElementById('signup-password').value;
-            const referralCode = document.getElementById('signup-referral').value.trim().toUpperCase();
+            const refCode = document.getElementById('signup-referral').value.trim().toUpperCase();
             if (!email || !number || !password) { showNotification("Please fill all fields.", "danger"); return; }
-            const newReferralCode = Math.random().toString(36).substring(2, 8).toUpperCase();
+            const btn = event.target; addBtnLoading(btn, 'Creating Account...');
+            const newRC = Math.random().toString(36).substring(2, 8).toUpperCase();
             auth.createUserWithEmailAndPassword(`${number}@growthprofit.com`, password).then(cred => {
-                const newUserRef = db.ref('users/' + cred.user.uid);
-                let newUserData = { email: email, number: number, signupDate: new Date().toISOString(), balance: 0, referralCode: newReferralCode, referralEarnings: 0, referredBy: 'none', hasInvested: false };
-                if (referralCode) {
-                    const referrerQuery = db.ref('users').orderByChild('referralCode').equalTo(referralCode);
-                    referrerQuery.once('value', snapshot => {
-                        if (snapshot.exists()) {
-                            let referrerUid;
-                            snapshot.forEach(child => { referrerUid = child.key; });
-                            if (referrerUid === cred.user.uid) {
-                                newUserRef.set(newUserData).then(() => { showNotification("Signup successful! You cannot use your own code.", "danger"); toggleForms(); });
-                                return;
-                            }
-                            const referrerRef = db.ref('users/' + referrerUid);
-                            newUserData.referredBy = referrerUid;
-                            referrerRef.child('team').push({ userId: cred.user.uid });
-                            newUserRef.set(newUserData).then(() => { showNotification("Signup successful! Referrer found.", "success"); toggleForms(); });
-                        } else {
-                            newUserRef.set(newUserData).then(() => { showNotification("Referral code not found, but signup successful.", "danger"); toggleForms(); });
-                        }
+                const ref = db.ref('users/' + cred.user.uid);
+                let ud = { email, number, signupDate: new Date().toISOString(), balance: 0, referralCode: newRC, referralEarnings: 0, referredBy: 'none', hasInvested: false };
+                if (refCode) {
+                    db.ref('users').orderByChild('referralCode').equalTo(refCode).once('value', s => {
+                        if (s.exists()) { let ruid; s.forEach(c => { ruid = c.key; }); if (ruid === cred.user.uid) { ref.set(ud).then(() => { removeBtnLoading(btn); showNotification("Signup successful!"); toggleForms(); }); return; } ud.referredBy = ruid; db.ref('users/' + ruid).child('team').push({ userId: cred.user.uid }); ref.set(ud).then(() => { removeBtnLoading(btn); showNotification("Signup successful!"); toggleForms(); }); }
+                        else ref.set(ud).then(() => { removeBtnLoading(btn); showNotification("Referral code not found, but signup successful.", "danger"); toggleForms(); });
                     });
-                } else {
-                    newUserRef.set(newUserData).then(() => { showNotification("Signup successful!", "success"); toggleForms(); });
-                }
-            }).catch(err => showNotification(err.message, "danger"));
-        };
+                } else ref.set(ud).then(() => { removeBtnLoading(btn); showNotification("Signup successful!"); toggleForms(); });
+            }).catch(err => { removeBtnLoading(btn); showNotification(err.message, "danger"); });
+        }
 
         function loginUser() {
             const number = document.getElementById('login-number').value, password = document.getElementById('login-password').value;
             if (!number || !password) { showNotification("Please fill all fields.", "danger"); return; }
-            auth.signInWithEmailAndPassword(`${number}@growthprofit.com`, password).catch(err => showNotification(err.message, "danger"));
+            const btn = event.target; addBtnLoading(btn, 'Logging in...');
+            auth.signInWithEmailAndPassword(`${number}@growthprofit.com`, password).then(() => removeBtnLoading(btn)).catch(err => { removeBtnLoading(btn); showNotification(err.message, "danger"); });
         }
         function logoutUser() { auth.signOut(); }
 
         function loadInvestmentPlans() {
-            const container = document.getElementById('investment-plans-container');
-            container.innerHTML = '<p>Loading plans...</p>';
-            db.ref('investments').orderByChild('userId').equalTo(currentUser.uid).once('value', snapshot => {
-                const activePlanNames = new Set();
-                snapshot.forEach(child => { activePlanNames.add(child.val().planName); });
-                container.innerHTML = '';
-                investmentPlans.forEach((plan, index) => {
-                    const isInvested = activePlanNames.has(plan.name);
-                    const totalReturn = (plan.daily * plan.validity).toFixed(0);
-                    const profit = (totalReturn - plan.invest).toFixed(0);
-                    const gradient = planGradients[index % planGradients.length];
-                    container.innerHTML += `
-                    <div class="plan-card">
-                        <div class="plan-card-top" style="background: ${gradient};">
-                            <div class="plan-name">${plan.name}</div>
-                            <div class="plan-invest">Rs. ${plan.invest.toLocaleString()}</div>
-                        </div>
-                        <div class="plan-card-body">
-                            <div class="plan-detail">
-                                <span>Daily Earning</span>
-                                <strong>Rs. ${plan.daily}</strong>
-                            </div>
-                            <div class="plan-detail">
-                                <span>Validity</span>
-                                <strong>${plan.validity} Days</strong>
-                            </div>
-                            <div class="total-return">
-                                Total Return: <span>Rs. ${parseInt(totalReturn).toLocaleString()}</span>
-                                <div style="font-size:12px;color:var(--text-color);margin-top:4px;">Profit: Rs. ${parseInt(profit).toLocaleString()}</div>
-                            </div>
-                            <button class="invest-btn" onclick="investNow(${plan.id})" ${isInvested ? 'disabled' : ''} style="margin-top:10px;">${isInvested ? 'Activated' : 'Invest Now'}</button>
-                        </div>
-                    </div>`;
+            const c = document.getElementById('investment-plans-container'); c.innerHTML = '<p style="text-align:center;color:#aaa;padding:20px;">Loading plans...</p>';
+            db.ref('investments').orderByChild('userId').equalTo(currentUser.uid).once('value', s => {
+                const ap = new Set(); s.forEach(ch => ap.add(ch.val().planName)); c.innerHTML = '';
+                investmentPlans.forEach((p, i) => {
+                    const act = ap.has(p.name), tr = (p.daily * p.validity).toFixed(0), pr = (tr - p.invest).toFixed(0), g = planGradients[i % planGradients.length];
+                    c.innerHTML += `<div class="plan-card"><div class="plan-card-top" style="background:${g};"><div class="plan-name">${p.name}</div><div class="plan-invest">Rs. ${p.invest.toLocaleString()}</div></div><div class="plan-card-body"><div class="plan-detail"><span>Daily Earning</span><strong>Rs. ${p.daily}</strong></div><div class="plan-detail"><span>Validity</span><strong>${p.validity} Days</strong></div><div class="total-return">Total Return: <span>Rs. ${parseInt(tr).toLocaleString()}</span><div style="font-size:12px;color:var(--text-color);margin-top:4px;">Profit: Rs. ${parseInt(pr).toLocaleString()}</div></div><button class="invest-btn" onclick="investNow(${p.id})" ${act ? 'disabled' : ''} style="margin-top:10px;">${act ? 'Activated' : 'Invest Now'}</button></div></div>`;
                 });
             });
         }
 
-        function investNow(planId) {
-            const plan = investmentPlans.find(p => p.id == planId);
-            if (!plan) { showNotification("Invalid plan.", "danger"); return; }
-            db.ref('investments').orderByChild('userId').equalTo(currentUser.uid).once('value', snapshot => {
-                let alreadyInvested = false;
-                snapshot.forEach(child => { if (child.val().planName === plan.name) { alreadyInvested = true; } });
-                if (alreadyInvested) { showNotification("You have already activated this plan.", "danger"); return; }
+        function investNow(pid) {
+            const p = investmentPlans.find(x => x.id == pid); if (!p) return;
+            db.ref('investments').orderByChild('userId').equalTo(currentUser.uid).once('value', s => {
+                let done = false; s.forEach(c => { if (c.val().planName === p.name) done = true; });
+                if (done) { showNotification("Already activated.", "danger"); return; }
                 modalTitle.innerText = 'Confirm Investment';
-                modalText.innerHTML = `Are you sure you want to invest <strong>Rs. ${plan.invest}</strong> in <strong>${plan.name}</strong>?<br>This amount will be deducted from your balance.`;
-                document.getElementById('modal-confirm-btn').dataset.planId = plan.id;
+                modalText.innerHTML = `Invest <strong>Rs. ${p.invest}</strong> in <strong>${p.name}</strong>?<br>Amount will be deducted from balance.`;
+                document.getElementById('modal-confirm-btn').dataset.planId = p.id;
                 modal.classList.remove('hidden');
             });
         }
 
-        // --- Screenshot compression to base64 ---
-        function compressAndConvertToBase64(file, maxWidth, quality) {
-            return new Promise((resolve, reject) => {
-                const reader = new FileReader();
-                reader.onload = function (e) {
-                    const img = new Image();
-                    img.onload = function () {
-                        const canvas = document.createElement('canvas');
-                        let width = img.width;
-                        let height = img.height;
-                        if (width > maxWidth) {
-                            height = Math.round((height * maxWidth) / width);
-                            width = maxWidth;
-                        }
-                        canvas.width = width;
-                        canvas.height = height;
-                        const ctx = canvas.getContext('2d');
-                        ctx.drawImage(img, 0, 0, width, height);
-                        const dataUrl = canvas.toDataURL('image/jpeg', quality);
-                        resolve(dataUrl);
-                    };
-                    img.onerror = reject;
-                    img.src = e.target.result;
-                };
-                reader.onerror = reject;
-                reader.readAsDataURL(file);
+        function compressAndConvertToBase64(file, mw, q) {
+            return new Promise((res, rej) => {
+                const r = new FileReader();
+                r.onload = e => { const img = new Image(); img.onload = () => { const cv = document.createElement('canvas'); let w = img.width, h = img.height; if (w > mw) { h = Math.round((h * mw) / w); w = mw; } cv.width = w; cv.height = h; cv.getContext('2d').drawImage(img, 0, 0, w, h); res(cv.toDataURL('image/jpeg', q)); }; img.onerror = rej; img.src = e.target.result; };
+                r.onerror = rej; r.readAsDataURL(file);
             });
         }
 
         function handleScreenshotSelect(e) {
-            const file = e.target.files[0];
-            const uploadArea = document.getElementById('screenshot-upload-area');
-            const preview = document.getElementById('screenshot-preview');
-            const fileNameEl = document.getElementById('screenshot-filename');
-
-            if (!file) {
-                selectedScreenshotBase64 = null;
-                uploadArea.classList.remove('has-file');
-                preview.style.display = 'none';
-                fileNameEl.innerText = '';
-                return;
-            }
-
-            if (!file.type.startsWith('image/')) {
-                showNotification("Please select an image file.", "danger");
-                e.target.value = '';
-                return;
-            }
-
-            if (file.size > 10 * 1024 * 1024) {
-                showNotification("Image size must be less than 10MB.", "danger");
-                e.target.value = '';
-                return;
-            }
-
-            compressAndConvertToBase64(file, 800, 0.6).then(base64 => {
-                selectedScreenshotBase64 = base64;
-                uploadArea.classList.add('has-file');
-                fileNameEl.innerText = file.name;
-                preview.src = base64;
-                preview.style.display = 'block';
-            }).catch(() => {
-                showNotification("Failed to process image.", "danger");
-            });
+            const f = e.target.files[0], ua = document.getElementById('screenshot-upload-area'), pv = document.getElementById('screenshot-preview'), fn = document.getElementById('screenshot-filename');
+            if (!f) { selectedScreenshotBase64 = null; ua.classList.remove('has-file'); pv.style.display = 'none'; fn.innerText = ''; return; }
+            if (!f.type.startsWith('image/')) { showNotification("Select an image.", "danger"); e.target.value = ''; return; }
+            if (f.size > 10*1024*1024) { showNotification("Image must be < 10MB.", "danger"); e.target.value = ''; return; }
+            compressAndConvertToBase64(f, 800, 0.6).then(b64 => { selectedScreenshotBase64 = b64; ua.classList.add('has-file'); fn.innerText = f.name; pv.src = b64; pv.style.display = 'block'; }).catch(() => showNotification("Failed to process.", "danger"));
         }
 
         function submitDeposit() {
-            const amountInput = document.getElementById('deposit-amount');
-            const tidInput = document.getElementById('transaction-id');
-            const amount = parseFloat(amountInput.value);
-
-            if (isNaN(amount) || amount < 20) {
-                showNotification("Minimum deposit amount is Rs. 20.", "danger");
-                return;
-            }
-            if (!tidInput.value) {
-                showNotification("Please enter the Transaction ID.", "danger");
-                return;
-            }
-            if (!selectedScreenshotBase64) {
-                showNotification("Please upload your payment screenshot.", "danger");
-                return;
-            }
-
-            const depositData = {
-                userId: currentUser.uid,
-                amount: amount,
-                method: 'EasyPaisa',
-                tid: tidInput.value,
-                screenshot: selectedScreenshotBase64,
-                status: 'processing',
-                date: new Date().toISOString()
-            };
-
-            db.ref('deposits').push(depositData).then(() => {
-                showNotification("Deposit request submitted successfully!");
-                amountInput.value = '';
-                tidInput.value = '';
-                selectedScreenshotBase64 = null;
-                const uploadArea = document.getElementById('screenshot-upload-area');
-                const preview = document.getElementById('screenshot-preview');
-                const fileNameEl = document.getElementById('screenshot-filename');
-                const fileInput = document.getElementById('screenshot-input');
-                if (uploadArea) uploadArea.classList.remove('has-file');
-                if (preview) preview.style.display = 'none';
-                if (fileNameEl) fileNameEl.innerText = '';
-                if (fileInput) fileInput.value = '';
+            const ai = document.getElementById('deposit-amount'), amt = parseFloat(ai.value);
+            if (isNaN(amt) || amt < 20) { showNotification("Min deposit Rs. 20.", "danger"); return; }
+            if (!selectedScreenshotBase64) { showNotification("Upload payment screenshot.", "danger"); return; }
+            const btn = event.target; addBtnLoading(btn, 'Submitting...');
+            db.ref('deposits').push({ userId: currentUser.uid, amount: amt, method: 'EasyPaisa', screenshot: selectedScreenshotBase64, status: 'processing', date: new Date().toISOString() }).then(() => {
+                removeBtnLoading(btn); showNotification("Deposit submitted!"); ai.value = ''; selectedScreenshotBase64 = null;
+                const ua = document.getElementById('screenshot-upload-area'), pv = document.getElementById('screenshot-preview'), fn = document.getElementById('screenshot-filename'), fi = document.getElementById('screenshot-input');
+                if (ua) ua.classList.remove('has-file'); if (pv) pv.style.display = 'none'; if (fn) fn.innerText = ''; if (fi) fi.value = '';
                 showSection('history', document.querySelector("a[onclick*='history']"));
-            }).catch(err => {
-                showNotification("Failed to submit deposit. Try again.", "danger");
-                console.error(err);
-            });
+            }).catch(() => { removeBtnLoading(btn); showNotification("Failed. Try again.", "danger"); });
         }
 
         function submitWithdrawal() {
-            const amount = parseFloat(document.getElementById('withdraw-amount').value);
-            const method = document.getElementById('withdraw-method').value;
-            const account = document.getElementById('withdraw-account').value;
-            if (isNaN(amount) || amount <= 0) { showNotification("Please enter a valid amount.", "danger"); return; }
-            if (!account) { showNotification("Please enter your account number.", "danger"); return; }
-            const userRef = db.ref('users/' + currentUser.uid);
-            userRef.once('value').then(snapshot => {
-                const userData = snapshot.val();
-                const currentBalance = userData.balance || 0;
-                if (amount > currentBalance) { showNotification("Insufficient balance.", "danger"); return; }
-                const newBalance = currentBalance - amount;
-                const withdrawalData = { userId: currentUser.uid, amount: amount, method: method, account: account, status: 'processing', date: new Date().toISOString() };
-                const newWithdrawalKey = db.ref('withdrawals').push().key;
-                let updates = {};
-                updates['/withdrawals/' + newWithdrawalKey] = withdrawalData;
-                updates['/users/' + currentUser.uid + '/balance'] = newBalance;
-                return db.ref().update(updates);
-            }).then(() => {
-                showNotification("Withdrawal request submitted.");
-                document.getElementById('withdraw-amount').value = '';
-                document.getElementById('withdraw-account').value = '';
-                showSection('history', document.querySelector("a[onclick*='history']"));
-            }).catch(error => {
-                console.error("Withdrawal failed: ", error);
-                showNotification("An error occurred.", "danger");
-            });
+            const amt = parseFloat(document.getElementById('withdraw-amount').value), method = document.getElementById('withdraw-method').value, acc = document.getElementById('withdraw-account').value;
+            if (isNaN(amt) || amt <= 0) { showNotification("Enter valid amount.", "danger"); return; }
+            if (!acc) { showNotification("Enter account number.", "danger"); return; }
+            const btn = event.target; addBtnLoading(btn, 'Submitting...');
+            db.ref('users/' + currentUser.uid).once('value').then(s => {
+                const ud = s.val(), cb = ud.balance || 0;
+                if (amt > cb) { removeBtnLoading(btn); showNotification("Insufficient balance.", "danger"); return; }
+                const nk = db.ref('withdrawals').push().key, upd = {};
+                upd['/withdrawals/' + nk] = { userId: currentUser.uid, amount: amt, method, account: acc, status: 'processing', date: new Date().toISOString() };
+                upd['/users/' + currentUser.uid + '/balance'] = cb - amt;
+                return db.ref().update(upd);
+            }).then(() => { removeBtnLoading(btn); showNotification("Withdrawal submitted."); document.getElementById('withdraw-amount').value = ''; document.getElementById('withdraw-account').value = ''; showSection('history', document.querySelector("a[onclick*='history']")); }).catch(() => { removeBtnLoading(btn); showNotification("Error occurred.", "danger"); });
         }
 
         function loadTasks() {
-            const container = document.getElementById('task-list-container');
-            const investmentsRef = db.ref('investments').orderByChild('userId').equalTo(currentUser.uid);
-            investmentsRef.on('value', snapshot => {
-                Object.values(countdownIntervals).forEach(clearInterval);
-                countdownIntervals = {};
-                container.innerHTML = '';
-                let hasTasks = false;
-                if (!snapshot.exists()) {
-                    container.innerHTML = "<p>You have no active investment plans. Go to the Investment section to get started.</p>";
-                    return;
-                }
-                snapshot.forEach(child => {
-                    const key = child.key;
-                    const task = child.val();
-                    if (task.status === 'approved') {
-                        hasTasks = true;
-                        const taskCard = document.createElement('div');
-                        taskCard.className = 'task-card';
-                        taskCard.id = `task-${key}`;
-                        taskCard.style.cssText = 'background:#fff;border:1px solid #eee;border-radius:12px;padding:20px;text-align:center;box-shadow:0 4px 8px rgba(0,0,0,0.05);';
-                        taskCard.innerHTML = `<h3>${task.planName}</h3><p>Daily Earning: <strong>Rs. ${task.dailyEarning}</strong></p><button id="btn-${key}" class="invest-btn claim-btn" onclick="claimEarning('${key}')" style="margin-top:10px;">Claim Earning</button><p id="timer-${key}" style="font-size:14px;margin-top:10px;"></p>`;
-                        container.appendChild(taskCard);
-                        updateClaimButton(key, task.lastClaimed);
-                    }
-                });
-                if (!hasTasks) {
-                    container.innerHTML = "<p>You have no active investment plans. Go to the Investment section to get started.</p>";
-                }
+            const c = document.getElementById('task-list-container');
+            db.ref('investments').orderByChild('userId').equalTo(currentUser.uid).on('value', s => {
+                Object.values(countdownIntervals).forEach(clearInterval); countdownIntervals = {}; activeTaskKeys = {}; c.innerHTML = '';
+                if (!s.exists()) { c.innerHTML = '<div class="team-empty-state"><i class="bx bx-task"></i><p>No active plans. Go to Plan section.</p></div>'; updateClaimAllBtn(); return; }
+                let ti = 0, has = false;
+                s.forEach(ch => { const k = ch.key, t = ch.val(); if (t.status === 'approved') { has = true; activeTaskKeys[k] = t; const g = taskHeaderGradients[ti % taskHeaderGradients.length]; const cd = document.createElement('div'); cd.className = 'task-card'; cd.id = `task-${k}`; cd.innerHTML = `<div class="task-card-header" style="background:${g};"><div class="tch-left"><h4>${t.planName}</h4><span>Daily Earning Task</span></div><div class="tch-earning">Rs. ${t.dailyEarning}</div></div><div class="task-card-body"><div class="task-timer" id="timer-${k}"><i class='bx bx-time-five'></i> <span>Loading...</span></div><button class="claim-single-btn waiting" id="btn-${k}" onclick="claimEarning('${k}',this)">Claim Earning</button></div>`; c.appendChild(cd); updateClaimBtn(k, t.lastClaimed); ti++; } });
+                if (!has) c.innerHTML = '<div class="team-empty-state"><i class="bx bx-task"></i><p>No active plans. Go to Plan section.</p></div>';
+                updateClaimAllBtn();
             });
         }
 
-        function updateClaimButton(key, lastClaimed) {
-            const btn = document.getElementById(`btn-${key}`);
-            const timer = document.getElementById(`timer-${key}`);
-            if (!btn || !timer) return;
-            const twentyFourHours = 24 * 60 * 60 * 1000;
-            const nextClaimTime = (lastClaimed || 0) + twentyFourHours;
-            const runCountdown = () => {
-                const now = new Date().getTime();
-                const distance = nextClaimTime - now;
-                if (distance < 0) {
-                    timer.innerHTML = "Ready to Claim";
-                    btn.disabled = false;
-                    btn.innerText = "Claim Earning";
-                    if (countdownIntervals[key]) { clearInterval(countdownIntervals[key]); delete countdownIntervals[key]; }
-                } else {
-                    const hours = Math.floor(distance / (1000 * 60 * 60));
-                    const minutes = Math.floor((distance % (1000 * 60 * 60)) / (1000 * 60));
-                    const seconds = Math.floor((distance % (1000 * 60)) / 1000);
-                    timer.innerHTML = `Next claim in: ${hours}h ${minutes}m ${seconds}s`;
-                    btn.disabled = true;
-                    btn.innerText = "Claimed";
-                }
+        function isClaimable(lc) { return new Date().getTime() >= (lc || 0) + 24*60*60*1000; }
+
+        function updateClaimAllBtn() {
+            const btn = document.getElementById('claim-all-btn'); if (!btn) return;
+            let cnt = 0; Object.keys(activeTaskKeys).forEach(k => { if (isClaimable(activeTaskKeys[k].lastClaimed)) cnt++; });
+            btn.disabled = cnt === 0;
+            btn.innerHTML = cnt > 0 ? `Claim All (${cnt})` : 'No Claims Available';
+        }
+
+        function updateClaimBtn(k, lc) {
+            const btn = document.getElementById(`btn-${k}`), timer = document.getElementById(`timer-${k}`); if (!btn || !timer) return;
+            const nct = (lc || 0) + 24*60*60*1000;
+            const run = () => {
+                const dist = nct - new Date().getTime();
+                if (dist < 0) { timer.className = 'task-timer ready'; timer.innerHTML = '<i class="bx bx-check-circle"></i> <span>Ready to Claim</span>'; btn.disabled = false; btn.className = 'claim-single-btn ready'; btn.innerHTML = 'Claim Earning'; if (countdownIntervals[k]) { clearInterval(countdownIntervals[k]); delete countdownIntervals[k]; } updateClaimAllBtn(); }
+                else { const h = Math.floor(dist/(1000*60*60)), m = Math.floor((dist%(1000*60*60))/(1000*60)), sc = Math.floor((dist%(1000*60))/1000); timer.className = 'task-timer'; timer.innerHTML = `<i class='bx bx-time-five'></i> <span>Next: ${h}h ${m}m ${sc}s</span>`; btn.disabled = true; btn.className = 'claim-single-btn waiting'; btn.innerHTML = 'Claimed'; }
             };
-            runCountdown();
-            countdownIntervals[key] = setInterval(runCountdown, 1000);
+            run(); countdownIntervals[k] = setInterval(run, 1000);
         }
 
-        function claimEarning(key) {
-            const userRef = db.ref('users/' + currentUser.uid);
-            db.ref().once('value', snapshot => {
-                const userData = snapshot.child('users/' + currentUser.uid).val();
-                const invData = snapshot.child('investments/' + key).val();
-                if (userData && invData) {
-                    const now = new Date().getTime();
-                    const twentyFourHours = 24 * 60 * 60 * 1000;
-                    if (now < (invData.lastClaimed || 0) + twentyFourHours) { showNotification("You cannot claim yet.", "danger"); return; }
-                    let updates = {};
-                    updates[`/users/${currentUser.uid}/balance`] = (userData.balance || 0) + invData.dailyEarning;
-                    updates[`/investments/${key}/lastClaimed`] = now;
-                    db.ref().update(updates).then(() => { showNotification(`Successfully claimed Rs. ${invData.dailyEarning}!`); });
+        function claimEarning(k, btnEl) {
+            addBtnLoading(btnEl, 'Claiming...');
+            db.ref().once('value', s => {
+                const ud = s.child('users/' + currentUser.uid).val(), inv = s.child('investments/' + k).val();
+                if (ud && inv) {
+                    if (!isClaimable(inv.lastClaimed)) { removeBtnLoading(btnEl); showNotification("Cannot claim yet.", "danger"); return; }
+                    const upd = {}; upd[`/users/${currentUser.uid}/balance`] = (ud.balance||0) + inv.dailyEarning; upd[`/investments/${k}/lastClaimed`] = new Date().getTime();
+                    db.ref().update(upd).then(() => { removeBtnLoading(btnEl); showNotification(`Claimed Rs. ${inv.dailyEarning}!`); });
                 }
             });
+        }
+
+        function claimAllEarnings() {
+            const btn = document.getElementById('claim-all-btn'); addBtnLoading(btn, 'Claiming...');
+            db.ref().once('value', s => {
+                const ud = s.child('users/' + currentUser.uid).val(); if (!ud) { removeBtnLoading(btn); return; }
+                let total = 0, cnt = 0, upd = {};
+                Object.keys(activeTaskKeys).forEach(k => { const inv = s.child('investments/' + k).val(); if (inv && isClaimable(inv.lastClaimed)) { upd[`/investments/${k}/lastClaimed`] = new Date().getTime(); total += inv.dailyEarning; cnt++; } });
+                if (cnt === 0) { removeBtnLoading(btn); showNotification("No claims available.", "danger"); return; }
+                upd[`/users/${currentUser.uid}/balance`] = (ud.balance||0) + total;
+                db.ref().update(upd).then(() => { removeBtnLoading(btn); showNotification(`Claimed ${cnt} tasks! Total: Rs. ${total}`); });
+            });
+        }
+
+        function getStatusIcon(status) {
+            switch(status) {
+                case 'processing': return '<i class="bx bx-time-five" style="font-size:12px;"></i>';
+                case 'approved': return '<i class="bx bx-check-circle" style="font-size:12px;"></i>';
+                case 'rejected': return '<i class="bx bx-x-circle" style="font-size:12px;"></i>';
+                default: return '';
+            }
         }
 
         function loadHistory() {
-            const depTable = document.getElementById('deposit-history-table');
-            const invTable = document.getElementById('investment-history-table');
-            const wthTable = document.getElementById('withdrawal-history-table');
-            const options = { year: 'numeric', month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' };
-            db.ref('deposits').orderByChild('userId').equalTo(currentUser.uid).on('value', snap => {
-                depTable.innerHTML = '';
-                snap.forEach(c => {
-                    const d = c.val();
-                    const hasScreenshot = d.screenshot ? '<i class="bx bx-image" style="color:var(--primary-color);cursor:pointer;" title="Screenshot uploaded"></i>' : '';
-                    depTable.innerHTML = `<tr><td>${new Date(d.date).toLocaleString('en-GB', options)}</td><td>Rs. ${d.amount}</td><td>${d.method}</td><td>${d.tid} ${hasScreenshot}</td><td>${d.status}</td></tr>` + depTable.innerHTML;
+            const dc = document.getElementById('deposit-history-container');
+            const wc = document.getElementById('withdrawal-history-container');
+            const opt = { year:'numeric', month:'short', day:'numeric', hour:'2-digit', minute:'2-digit' };
+
+            // Deposits - use orderByChild
+            db.ref('deposits').orderByChild('userId').equalTo(currentUser.uid).on('value', s => {
+                depositScreenshots = {};
+                dc.innerHTML = '';
+                if (!s.exists()) { dc.innerHTML = '<div class="history-empty-state"><i class="bx bx-wallet"></i><p>No deposits yet.</p></div>'; document.getElementById('deposit-count-badge').innerText = '0'; return; }
+                const arr = [];
+                s.forEach(c => {
+                    const d = c.val(), k = c.key;
+                    if (d.screenshot) depositScreenshots[k] = d.screenshot;
+                    arr.push({ key: k, val: d });
                 });
+                document.getElementById('deposit-count-badge').innerText = arr.length;
+                let html = '';
+                for (let i = arr.length - 1; i >= 0; i--) {
+                    const d = arr[i].val, k = arr[i].key;
+                    const sc = d.screenshot ? `<div class="history-screenshot-icon" onclick="event.stopPropagation();viewScreenshot('${k}')"><i class='bx bx-image'></i> View Screenshot</div>` : '';
+                    html += `<div class="history-card status-${d.status}"><div class="history-card-top"><div class="history-card-amount">Rs. ${d.amount.toLocaleString()}</div><span class="history-status-badge ${d.status}">${getStatusIcon(d.status)} ${d.status.charAt(0).toUpperCase() + d.status.slice(1)}</span></div><div class="history-card-details"><div class="history-card-detail"><span class="hcd-label">Date</span><span class="hcd-value">${new Date(d.date).toLocaleString('en-GB',opt)}</span></div><div class="history-card-detail"><span class="hcd-label">Method</span><span class="hcd-value">${d.method}</span></div></div>${sc}</div>`;
+                }
+                dc.innerHTML = html;
             });
-            db.ref('investments').orderByChild('userId').equalTo(currentUser.uid).on('value', snap => {
-                invTable.innerHTML = '';
-                snap.forEach(c => {
+
+            // Withdrawals - load all then filter client-side (avoids index issues)
+            db.ref('withdrawals').on('value', s => {
+                wc.innerHTML = '';
+                const arr = [];
+                s.forEach(c => {
                     const d = c.val();
-                    invTable.innerHTML = `<tr><td>${new Date(d.date).toLocaleString('en-GB', options)}</td><td>${d.planName}</td><td>Rs. ${d.amount}</td><td>${d.status}</td></tr>` + invTable.innerHTML;
+                    if (d.userId === currentUser.uid) {
+                        arr.push({ key: c.key, val: d });
+                    }
                 });
-            });
-            db.ref('withdrawals').orderByChild('userId').equalTo(currentUser.uid).on('value', snap => {
-                wthTable.innerHTML = '';
-                snap.forEach(c => {
-                    const d = c.val();
-                    wthTable.innerHTML = `<tr><td>${new Date(d.date).toLocaleString('en-GB', options)}</td><td>Rs. ${d.amount}</td><td>${d.method}</td><td>${d.account}</td><td>${d.status}</td></tr>` + wthTable.innerHTML;
-                });
+                if (arr.length === 0) { wc.innerHTML = '<div class="history-empty-state"><i class="bx bx-send"></i><p>No withdrawals yet.</p></div>'; document.getElementById('withdrawal-count-badge').innerText = '0'; return; }
+                document.getElementById('withdrawal-count-badge').innerText = arr.length;
+                let html = '';
+                for (let i = arr.length - 1; i >= 0; i--) {
+                    const d = arr[i].val;
+                    html += `<div class="history-card status-${d.status}"><div class="history-card-top"><div class="history-card-amount">Rs. ${d.amount.toLocaleString()}</div><span class="history-status-badge ${d.status}">${getStatusIcon(d.status)} ${d.status.charAt(0).toUpperCase() + d.status.slice(1)}</span></div><div class="history-card-details"><div class="history-card-detail"><span class="hcd-label">Date</span><span class="hcd-value">${new Date(d.date).toLocaleString('en-GB',opt)}</span></div><div class="history-card-detail"><span class="hcd-label">Method</span><span class="hcd-value">${d.method}</span></div><div class="history-card-detail"><span class="hcd-label">Account</span><span class="hcd-value">${d.account}</span></div></div></div>`;
+                }
+                wc.innerHTML = html;
             });
         }
 
         function loadTeamData() {
-            const userRef = db.ref('users/' + currentUser.uid);
-            userRef.on('value', snap => {
-                const userData = snap.val();
-                if (!userData) return;
-                if (userData.referralCode) {
-                    const link = `${window.location.origin}${window.location.pathname}?ref=${userData.referralCode}`;
-                    document.getElementById('user-referral-link').innerText = link;
-                }
-                document.getElementById('user-referral-earnings').innerText = `Rs. ${parseFloat(userData.referralEarnings || 0).toFixed(2)}`;
-                const teamTable = document.getElementById('team-members-table');
-                teamTable.innerHTML = '';
-                if (userData.team) {
-                    let memberCount = 1;
-                    Object.values(userData.team).forEach(member => {
-                        const memberUid = member.userId;
-                        db.ref('users/' + memberUid).once('value', memberSnap => {
-                            const memberData = memberSnap.val();
-                            if (memberData) {
-                                const row = `<tr><td>${memberCount}</td><td>${memberData.email}</td><td>${memberData.number}</td></tr>`;
-                                teamTable.innerHTML += row;
-                                memberCount++;
-                            }
+            db.ref('users/' + currentUser.uid).on('value', s => {
+                const ud = s.val(); if (!ud) return;
+                if (ud.referralCode) { const link = `${window.location.origin}${window.location.pathname}?ref=${ud.referralCode}`; document.getElementById('user-referral-link').innerText = link; }
+                document.getElementById('user-referral-earnings').innerText = `Rs. ${parseFloat(ud.referralEarnings||0).toFixed(2)}`;
+                const tc = document.getElementById('team-members-container'); tc.innerHTML = '';
+                const tCount = ud.team ? Object.keys(ud.team).length : 0;
+                document.getElementById('team-total-count').innerText = tCount;
+                if (ud.team && tCount > 0) {
+                    let mi = 0;
+                    Object.values(ud.team).forEach(m => {
+                        db.ref('users/' + m.userId).once('value', ms => {
+                            const md = ms.val(); if (!md) return;
+                            const ci = mi % memberAvatarColors.length, ini = (md.email||'U').charAt(0).toUpperCase();
+                            const cd = document.createElement('div'); cd.className = 'team-member-card';
+                            cd.innerHTML = `<div class="team-member-avatar" style="background:${memberAvatarColors[ci]};">${ini}</div><div class="team-member-info"><div class="member-email">${md.email||'N/A'}</div><div class="member-phone"><i class='bx bx-phone' style="font-size:12px;margin-right:3px;"></i>${maskPhone(md.number)}</div></div><span class="team-member-badge"><i class='bx bx-check-shield" style="font-size:10px;margin-right:2px;"></i>Active</span>`;
+                            tc.appendChild(cd); mi++;
                         });
                     });
-                } else {
-                    teamTable.innerHTML = '<tr><td colspan="3">No members in your team yet.</td></tr>';
-                }
+                } else tc.innerHTML = '<div class="team-empty-state"><i class="bx bx-group"></i><p>No team members yet.</p><p style="font-size:12px;margin-top:4px;color:#aaa;">Share your referral link to invite friends!</p></div>';
             });
         }
 
-        function checkAndUpdateUserForReferral(userId) {
-            const userRef = db.ref('users/' + userId);
-            userRef.once('value', snapshot => {
-                const userData = snapshot.val();
-                if (userData && !userData.hasOwnProperty('referralCode')) {
-                    const newReferralCode = Math.random().toString(36).substring(2, 8).toUpperCase();
-                    let updates = { referralCode: newReferralCode, referralEarnings: 0, referredBy: 'none', hasInvested: false };
-                    userRef.update(updates);
-                }
-            });
+        function checkAndUpdateUserForReferral(uid) {
+            db.ref('users/' + uid).once('value', s => { const d = s.val(); if (d && !d.hasOwnProperty('referralCode')) db.ref('users/' + uid).update({ referralCode: Math.random().toString(36).substring(2,8).toUpperCase(), referralEarnings: 0, referredBy: 'none', hasInvested: false }); });
         }
+
+        function getRefLink() { const el = document.getElementById('user-referral-link'); return (el && el.innerText && el.innerText !== '- - -') ? el.innerText : ''; }
 
         function copyReferralLink() {
-            const linkText = document.getElementById('user-referral-link').innerText;
-            navigator.clipboard.writeText(linkText).then(() => {
-                showNotification('Link copied to clipboard!', 'success');
-            }, () => {
-                showNotification('Failed to copy link.', 'danger');
-            });
+            const t = getRefLink(); if (!t) { showNotification('No link available.', 'danger'); return; }
+            if (navigator.clipboard && window.isSecureContext) navigator.clipboard.writeText(t).then(() => showNotification('Referral link has been copied!')).catch(() => fbCopy(t));
+            else fbCopy(t);
         }
+        function fbCopy(t) { const ta = document.createElement('textarea'); ta.value = t; ta.style.cssText = 'position:fixed;left:-9999px;top:-9999px'; document.body.appendChild(ta); ta.focus(); ta.select(); try { document.execCommand('copy'); showNotification('Referral link has been copied!'); } catch(e) { showNotification('Failed to copy.', 'danger'); } document.body.removeChild(ta); }
 
-        function handleReferralCommission(investmentAmount) {
-            const userRef = db.ref('users/' + currentUser.uid);
-            userRef.once('value', userSnap => {
-                const userData = userSnap.val();
-                if (userData && userData.referredBy && userData.referredBy !== 'none') {
-                    const referrerId = userData.referredBy;
-                    const referrerRef = db.ref('users/' + referrerId);
-                    let commissionRate = 0.10;
-                    if (referrerId === "DQ2qJK8kU0eipggOfrACA2nOEzu1") {
-                        commissionRate = 0.15;
-                    }
-                    const commissionAmount = investmentAmount * commissionRate;
-                    referrerRef.transaction(currentData => {
-                        if (currentData) {
-                            currentData.balance = (currentData.balance || 0) + commissionAmount;
-                            currentData.referralEarnings = (currentData.referralEarnings || 0) + commissionAmount;
-                        }
-                        return currentData;
-                    });
+        function shareOnWhatsApp() { const l = getRefLink(); if (!l) return; window.open('https://wa.me/?text=' + encodeURIComponent(`Join Growth Profit and start earning!\n${l}`), '_blank'); }
+        function shareOnSMS() { const l = getRefLink(); if (!l) return; window.open('sms:?body=' + encodeURIComponent(`Join Growth Profit and start earning! ${l}`), '_blank'); }
+        function shareOnTelegram() { const l = getRefLink(); if (!l) return; window.open('https://t.me/share/url?url=' + encodeURIComponent(l) + '&text=' + encodeURIComponent('Join Growth Profit and start earning!'), '_blank'); }
+
+        function handleReferralCommission(ia) {
+            db.ref('users/' + currentUser.uid).once('value', s => {
+                const ud = s.val(); if (ud && ud.referredBy && ud.referredBy !== 'none') {
+                    let r = 0.10; if (ud.referredBy === "DQ2qJK8kU0eipggOfrACA2nOEzu1") r = 0.15;
+                    db.ref('users/' + ud.referredBy).transaction(cd => { if (cd) { cd.balance = (cd.balance||0) + ia*r; cd.referralEarnings = (cd.referralEarnings||0) + ia*r; } return cd; });
                 }
             });
         }
 
         function checkForReferralCodeInURL() {
-            const params = new URLSearchParams(window.location.search);
-            const refCode = params.get('ref');
-            if (refCode) {
-                const signupReferralInput = document.getElementById('signup-referral');
-                if (signupReferralInput) signupReferralInput.value = refCode;
-                if (!auth.currentUser) {
-                    const loginContainer = document.getElementById('login-container');
-                    const signupContainer = document.getElementById('signup-container');
-                    if (loginContainer && signupContainer && loginContainer.classList.contains('hidden') === false) {
-                        toggleForms();
-                    }
-                }
-            }
+            const rc = new URLSearchParams(window.location.search).get('ref');
+            if (rc) { const si = document.getElementById('signup-referral'); if (si) si.value = rc; const bc = document.getElementById('referral-badge-container'); if (bc) bc.classList.remove('hidden'); if (!auth.currentUser) { const lc = document.getElementById('login-container'), sc = document.getElementById('signup-container'); if (lc && sc && !lc.classList.contains('hidden')) toggleForms(); } }
         }
         window.addEventListener('load', checkForReferralCodeInURL);
 
         function initializeHTML() {
             authContainer.innerHTML = `
-            <div id="login-container" class="content-section">
-                <h2>Login</h2>
-                <input type="text" id="login-number" placeholder="Phone Number">
-                <input type="password" id="login-password" placeholder="Password">
-                <button onclick="loginUser()">Login</button>
-                <p style="text-align:center; margin-top:20px;">No account? <a href="#" onclick="toggleForms()">Sign Up</a></p>
+            <div id="login-container" class="auth-wrapper">
+                <div class="auth-header"><div class="auth-icon"><i class='bx bx-log-in'></i></div><h2>Welcome Back</h2><p>Login to your account</p></div>
+                <div class="auth-body">
+                    <div class="input-group"><input type="text" id="login-number" placeholder="Phone Number"><i class='bx bx-phone'></i></div>
+                    <div class="input-group"><input type="password" id="login-password" placeholder="Password"><i class='bx bx-lock-alt'></i></div>
+                    <button class="auth-btn" onclick="loginUser()">Login</button>
+                    <div class="auth-footer">Don't have an account? <a href="#" onclick="toggleForms()">Sign Up</a></div>
+                </div>
             </div>
-            <div id="signup-container" class="content-section hidden">
-                <h2>Sign Up</h2>
-                <input type="email" id="signup-email" placeholder="Email">
-                <input type="text" id="signup-number" placeholder="Phone Number">
-                <input type="password" id="signup-password" placeholder="Password">
-                <input type="text" id="signup-referral" placeholder="Referral Code (Optional)">
-                <button onclick="signupUser()">Sign Up</button>
-                <p style="text-align:center; margin-top:20px;">Have an account? <a href="#" onclick="toggleForms()">Login</a></p>
+            <div id="signup-container" class="auth-wrapper hidden">
+                <div class="auth-header"><div class="auth-icon"><i class='bx bx-user-plus'></i></div><h2>Create Account</h2><p>Join Growth Profit today</p></div>
+                <div class="auth-body">
+                    <div id="referral-badge-container" class="hidden"><div class="auth-referral-badge"><i class='bx bx-gift'></i><span>You were referred by a friend!</span></div></div>
+                    <div class="input-group"><input type="email" id="signup-email" placeholder="Email Address"><i class='bx bx-envelope'></i></div>
+                    <div class="input-group"><input type="text" id="signup-number" placeholder="Phone Number"><i class='bx bx-phone'></i></div>
+                    <div class="input-group"><input type="password" id="signup-password" placeholder="Password"><i class='bx bx-lock-alt'></i></div>
+                    <div class="input-group"><input type="text" id="signup-referral" placeholder="Referral Code (Optional)"><i class='bx bx-gift'></i></div>
+                    <button class="auth-btn" onclick="signupUser()">Create Account</button>
+                    <div class="auth-footer">Already have an account? <a href="#" onclick="toggleForms()">Login</a></div>
+                </div>
             </div>`;
 
             dashboardContainer.innerHTML = `
-            <!-- HOME -->
             <div id="home-content" class="content-section">
-                <div class="update-card"><div class="marquee-container"><span class="marquee-text">Wait for new updates</span><span class="marquee-text">Wait for new updates</span></div></div>
-                <div class="card">
-                    <h3>Current Balance</h3>
-                    <h2 id="current-balance" style="font-size:2.5rem;color:white;">Rs. 0.00</h2>
-                </div>
-                <a href="https://wa.me/923433335691" target="_blank" class="whatsapp-card">
-                    <i class='bx bxl-whatsapp'></i>
-                    <div><h3>Contact on WhatsApp</h3></div>
-                </a>
-                <a href="https://whatsapp.com/channel/0029VbDDbsWJ93wX5EM6WR44" target="_blank" class="channel-card">
-                    <i class='bx bxl-whatsapp'></i>
-                    <div>
-                        <h3>Join WhatsApp Channel</h3>
-                        <p>Get the latest updates & news</p>
+                <div class="update-card">
+                    <div class="marquee-track">
+                        <span class="marquee-text">Wait for new updates &#9733;</span>
+                        <span class="marquee-text">Wait for new updates &#9733;</span>
                     </div>
-                </a>
-                <h2>Welcome, <span id="user-email-display"></span>!</h2>
-                <p>Manage everything from the sidebar menu.</p>
+                </div>
+                <div class="dash-balance-card">
+                    <div class="dbc-icon"><i class='bx bx-wallet'></i></div>
+                    <div class="dbc-label">Current Balance</div>
+                    <div class="dbc-amount" id="current-balance">Rs. 0.00</div>
+                </div>
+                <div class="dash-cards-row">
+                    <a href="https://wa.me/923433335691" target="_blank" class="dash-action-card whatsapp-card">
+                        <i class='bx bxl-whatsapp'></i>
+                        <h3>Contact WhatsApp</h3>
+                        <p>Chat with support</p>
+                    </a>
+                    <a href="https://whatsapp.com/channel/0029VbDDbsWJ93wX5EM6WR44" target="_blank" class="dash-action-card channel-card">
+                        <i class='bx bxl-whatsapp'></i>
+                        <h3>Join Channel</h3>
+                        <p>Latest updates & news</p>
+                    </a>
+                </div>
+                <div class="dash-welcome-card">
+                    <div class="dash-welcome-avatar" id="home-avatar-initial">U</div>
+                    <div class="dash-welcome-info">
+                        <h3>Welcome, <span id="user-email-display" style="color:var(--primary-color);"></span></h3>
+                        <p>Manage everything from the sidebar menu.</p>
+                    </div>
+                </div>
             </div>
 
-            <!-- DEPOSIT -->
             <div id="deposit-content" class="content-section hidden">
-                <h2>Deposit Funds</h2>
-                <p style="color:var(--text-color);margin-bottom:15px;">The minimum deposit amount is <strong>Rs. 20 PKR</strong>. Please send your deposit payment via <strong>EasyPaisa only</strong> to the account details given below, then fill the form and upload your payment screenshot.</p>
-
-                <div class="account-details-card">
-                    <div style="display:flex;align-items:center;gap:10px;margin-bottom:15px;position:relative;z-index:1;">
-                        <i class='bx bxl-easypaisa' style="font-size:36px;"></i>
-                        <span style="font-size:20px;font-weight:700;letter-spacing:0.5px;">EasyPaisa</span>
+                <div style="background:#fff;border-radius:16px;padding:25px;box-shadow:0 2px 12px rgba(0,0,0,0.05);border:1px solid #f0f0f0;">
+                    <h2>Deposit Funds</h2>
+                    <p style="color:var(--text-color);margin-bottom:15px;font-size:14px;">Min deposit <strong>Rs. 20 PKR</strong>. Send via <strong>EasyPaisa</strong> to the account below, then upload screenshot.</p>
+                    <div class="account-details-card">
+                        <div style="display:flex;align-items:center;gap:10px;margin-bottom:15px;position:relative;z-index:1;"><i class='bx bxl-easypaisa' style="font-size:32px;"></i><span style="font-size:18px;font-weight:700;">EasyPaisa</span></div>
+                        <div class="acc-row"><div class="acc-label">Account Name</div><div class="acc-value" style="font-size:18px;">Taufeeq Ahmed</div></div>
+                        <div class="acc-row"><div class="acc-label">Account Number</div><div class="acc-value" style="font-size:24px;letter-spacing:2px;">03262550724</div></div>
                     </div>
-                    <div class="acc-row name-row">
-                        <div class="acc-label">Account Name</div>
-                        <div class="acc-value">Taufeeq Ahmed</div>
+                    <div style="background:#fffbeb;border:1px solid #fde68a;border-radius:8px;padding:12px 15px;margin-bottom:20px;display:flex;align-items:flex-start;gap:10px;">
+                        <i class='bx bx-info-circle' style="color:#f59e0b;font-size:20px;margin-top:2px;flex-shrink:0;"></i>
+                        <p style="font-size:12px;color:#92400e;margin:0;line-height:1.5;">Send payment <strong>only via EasyPaisa</strong> to above number. Upload screenshot below.</p>
                     </div>
-                    <div class="acc-row">
-                        <div class="acc-label">Account Number</div>
-                        <div class="acc-value" style="font-size:26px;letter-spacing:2px;">03262550724</div>
+                    <input type="number" id="deposit-amount" placeholder="Enter Amount (Min Rs. 20)">
+                    <div class="screenshot-upload-area" id="screenshot-upload-area">
+                        <input type="file" id="screenshot-input" accept="image/*" onchange="handleScreenshotSelect(event)">
+                        <i class='bx bx-cloud-upload'></i><p><strong>Upload Payment Screenshot</strong></p><p style="font-size:12px;color:#aaa;">Tap to select image</p>
+                        <div class="file-name" id="screenshot-filename"></div>
+                        <img class="screenshot-preview" id="screenshot-preview" alt="Preview">
                     </div>
+                    <button onclick="submitDeposit()">Submit Deposit Request</button>
                 </div>
-
-                <div style="background:#fffbeb;border:1px solid #fde68a;border-radius:8px;padding:12px 15px;margin-bottom:20px;display:flex;align-items:flex-start;gap:10px;">
-                    <i class='bx bx-info-circle' style="color:#f59e0b;font-size:22px;margin-top:2px;flex-shrink:0;"></i>
-                    <p style="font-size:13px;color:#92400e;margin:0;line-height:1.5;">Send payment <strong>only via EasyPaisa</strong> to the above account number. After sending, fill the form below with your Transaction ID and upload the payment screenshot. Your deposit will be verified within a few hours.</p>
-                </div>
-
-                <input type="number" id="deposit-amount" placeholder="Enter Amount (Min Rs. 20)">
-                <input type="text" id="transaction-id" placeholder="Transaction ID (TID)">
-
-                <div class="screenshot-upload-area" id="screenshot-upload-area">
-                    <input type="file" id="screenshot-input" accept="image/*" onchange="handleScreenshotSelect(event)">
-                    <i class='bx bx-cloud-upload'></i>
-                    <p><strong>Upload Payment Screenshot</strong></p>
-                    <p style="font-size:12px;color:#aaa;">Tap to select image (JPG, PNG)</p>
-                    <div class="file-name" id="screenshot-filename"></div>
-                    <img class="screenshot-preview" id="screenshot-preview" alt="Preview">
-                </div>
-
-                <button onclick="submitDeposit()">Submit Deposit Request</button>
             </div>
 
-            <!-- INVEST -->
             <div id="invest-content" class="content-section hidden">
-                <h2>Investment Plans</h2>
-                <div id="investment-plans-container" class="investment-plans"></div>
+                <div style="background:#fff;border-radius:16px;padding:25px;box-shadow:0 2px 12px rgba(0,0,0,0.05);border:1px solid #f0f0f0;">
+                    <h2>Investment Plans</h2>
+                    <div id="investment-plans-container" class="investment-plans"></div>
+                </div>
             </div>
 
-            <!-- TASKS -->
             <div id="task-content" class="content-section hidden">
-                <h2>Daily Tasks</h2>
-                <p>Claim daily earnings from your active plans.</p>
-                <div id="task-list-container" class="task-list"></div>
+                <div style="background:#fff;border-radius:16px;padding:25px;box-shadow:0 2px 12px rgba(0,0,0,0.05);border:1px solid #f0f0f0;">
+                    <h2>Daily Tasks</h2>
+                    <p style="color:var(--text-color);margin-bottom:16px;font-size:14px;">Claim daily earnings from active plans.</p>
+                    <div class="claim-all-bar">
+                        <div class="cab-info"><h3>Claim All Earnings</h3><p>Claim all available tasks at once</p></div>
+                        <button class="cab-btn" id="claim-all-btn" onclick="claimAllEarnings()" disabled>No Claims Available</button>
+                    </div>
+                    <div id="task-list-container" class="task-list"></div>
+                </div>
             </div>
 
-            <!-- SEND MONEY -->
             <div id="send-content" class="content-section hidden">
-                <h2>Send Money</h2>
-                <input type="number" id="withdraw-amount" placeholder="Amount">
-                <select id="withdraw-method"><option>Easypaisa</option><option>Jazzcash</option></select>
-                <input type="text" id="withdraw-account" placeholder="Account Number">
-                <button onclick="submitWithdrawal()">Request</button>
-                <div style="margin-top: 30px; padding: 15px; border: 1px solid #ddd; border-radius: 8px; background-color: #f9f9f9;">
-                    <h3 style="margin-bottom: 15px; color: var(--dark-color);">Withdrawal Information</h3>
-                    <p style="margin-bottom: 10px; font-size: 14px; color: var(--text-color);">
-                        <strong>Withdrawal Time:</strong> Withdrawals are processed from 9:00 AM to 11:00 PM daily.
-                    </p>
-                    <p style="margin-bottom: 10px; font-size: 14px; color: var(--text-color);">
-                        <strong>Processing Fee:</strong> A 10% fee will be applied to each withdrawal request.
-                    </p>
-                    <p style="font-size: 14px; color: var(--danger-color);">
-                        <strong>Disclaimer:</strong> Please carefully verify the account details you provide. Growth profit Company is not responsible for any losses resulting from incorrect account information entered by the user.
-                    </p>
+                <div style="background:#fff;border-radius:16px;padding:25px;box-shadow:0 2px 12px rgba(0,0,0,0.05);border:1px solid #f0f0f0;">
+                    <h2>Withdrawal</h2>
+                    <input type="number" id="withdraw-amount" placeholder="Amount">
+                    <select id="withdraw-method"><option>Easypaisa</option><option>JazzCash</option><option>NayaPay</option><option>SadaPay</option><option>Upaisa</option></select>
+                    <input type="text" id="withdraw-account" placeholder="Account Number">
+                    <button onclick="submitWithdrawal()">Request</button>
+                    <div style="margin-top:25px;padding:14px;border:1px solid #eee;border-radius:10px;background:#fafafa;">
+                        <h3 style="margin-bottom:12px;color:var(--dark-color);font-size:15px;">Withdrawal Information</h3>
+                        <p style="margin-bottom:8px;font-size:13px;color:var(--text-color);"><strong>Time:</strong> 9:00 AM to 11:00 PM daily.</p>
+                        <p style="margin-bottom:8px;font-size:13px;color:var(--text-color);"><strong>Fee:</strong> 10% per withdrawal.</p>
+                        <p style="font-size:13px;color:var(--danger-color);"><strong>Disclaimer:</strong> Verify account details carefully. Not responsible for losses from incorrect info.</p>
+                    </div>
                 </div>
             </div>
 
-            <!-- HISTORY -->
             <div id="history-content" class="content-section hidden">
-                <h2>Transaction History</h2>
-                <h3 style="margin-top:20px">Deposits</h3>
-                <div style="overflow-x:auto;"><table><thead><tr><th>Date</th><th>Amount</th><th>Method</th><th>TID</th><th>Status</th></tr></thead><tbody id="deposit-history-table"></tbody></table></div>
-                <h3 style="margin-top:30px">Investments</h3>
-                <div style="overflow-x:auto;"><table><thead><tr><th>Date</th><th>Plan</th><th>Amount</th><th>Status</th></tr></thead><tbody id="investment-history-table"></tbody></table></div>
-                <h3 style="margin-top:30px">Withdrawals</h3>
-                <div style="overflow-x:auto;"><table><thead><tr><th>Date</th><th>Amount</th><th>Method</th><th>Account</th><th>Status</th></tr></thead><tbody id="withdrawal-history-table"></tbody></table></div>
+                <div style="background:#fff;border-radius:16px;padding:25px;box-shadow:0 2px 12px rgba(0,0,0,0.05);border:1px solid #f0f0f0;">
+                    <h2>Transaction History</h2>
+                    <div class="history-section-title">
+                        <i class='bx bx-wallet' style="color:var(--primary-color);"></i>
+                        <span>Deposits</span>
+                        <span class="hst-count" id="deposit-count-badge">0</span>
+                    </div>
+                    <div id="deposit-history-container"></div>
+                    <div class="history-section-title">
+                        <i class='bx bx-send' style="color:var(--success-color);"></i>
+                        <span>Withdrawals</span>
+                        <span class="hst-count" id="withdrawal-count-badge">0</span>
+                    </div>
+                    <div id="withdrawal-history-container"></div>
+                </div>
             </div>
 
-            <!-- PROFILE -->
             <div id="profile-content" class="content-section hidden">
-                <h2>My Profile</h2>
-                <p><strong>Email:</strong> <span id="profile-email"></span></p>
-                <p><strong>Phone:</strong> <span id="profile-number"></span></p>
-                <p><strong>Member Since:</strong> <span id="profile-signup-date"></span></p>
+                <div class="profile-hero">
+                    <div class="profile-avatar-wrapper"><div class="profile-avatar-ring"></div><div class="profile-avatar" id="profile-avatar-initial">U</div></div>
+                    <h2 id="profile-name-display">User</h2><p>Growth Profit Member</p>
+                </div>
+                <div class="profile-fields">
+                    <div class="profile-field-card"><div class="profile-field-icon" style="background:linear-gradient(135deg,#667eea,#764ba2);"><i class='bx bx-envelope'></i></div><div class="profile-field-info"><div class="pf-label">Email Address</div><div class="pf-value" id="profile-email">-</div></div></div>
+                    <div class="profile-field-card"><div class="profile-field-icon" style="background:linear-gradient(135deg,#43e97b,#38f9d7);"><i class='bx bx-phone'></i></div><div class="profile-field-info"><div class="pf-label">Phone Number</div><div class="pf-value" id="profile-number">-</div></div></div>
+                    <div class="profile-field-card"><div class="profile-field-icon" style="background:linear-gradient(135deg,#fa709a,#fee140);"><i class='bx bx-calendar'></i></div><div class="profile-field-info"><div class="pf-label">Member Since</div><div class="pf-value" id="profile-signup-date">-</div></div></div>
+                    <div class="profile-field-card"><div class="profile-field-icon" style="background:linear-gradient(135deg,#4facfe,#00f2fe);"><i class='bx bx-link'></i></div><div class="profile-field-info"><div class="pf-label">My Referral Code</div><div class="pf-value" id="profile-ref-code">-</div></div></div>
+                </div>
             </div>
 
-            <!-- TEAM -->
             <div id="team-content" class="content-section hidden">
-                <h2>My Team & Referrals</h2>
-                <div class="card" style="background: linear-gradient(135deg, #17a2b8, #1f95a9);">
-                    <h3>Your Referral Link</h3>
-                    <div class="referral-link-box"><span id="user-referral-link">- - -</span><button onclick="copyReferralLink()">Copy</button></div>
-                    <p style="font-size: 14px; margin-top: 15px;">Share this link with your friends.</p>
+                <div style="background:#fff;border-radius:16px;padding:25px;box-shadow:0 2px 12px rgba(0,0,0,0.05);border:1px solid #f0f0f0;">
+                    <h2>My Team & Referrals</h2>
+                    <div class="team-stats-row">
+                        <div class="team-stat-card"><div class="stat-icon" style="background:linear-gradient(135deg,#667eea,#764ba2);"><i class='bx bx-group'></i></div><div class="stat-value" id="team-total-count">0</div><div class="stat-label">Total Members</div></div>
+                        <div class="team-stat-card"><div class="stat-icon" style="background:linear-gradient(135deg,#43e97b,#38f9d7);"><i class='bx bx-wallet'></i></div><div class="stat-value" id="user-referral-earnings" style="font-size:16px;">Rs. 0.00</div><div class="stat-label">Referral Earnings</div></div>
+                    </div>
+                    <div class="referral-link-card" onclick="copyReferralLink()">
+                        <div class="rlc-header"><i class='bx bx-link'></i><span>Your Referral Link</span></div>
+                        <div class="rlc-link" id="user-referral-link">- - -</div>
+                        <div class="rlc-copy-row"><i class='bx bx-copy'></i><span>Tap to Copy Link</span></div>
+                    </div>
+                    <div class="share-buttons-row">
+                        <button class="share-btn whatsapp" onclick="shareOnWhatsApp()"><i class='bx bxl-whatsapp'></i>WhatsApp</button>
+                        <button class="share-btn sms" onclick="shareOnSMS()"><i class='bx bx-message-rounded-dots'></i>SMS</button>
+                        <button class="share-btn telegram" onclick="shareOnTelegram()"><i class='bx bxl-telegram'></i>Telegram</button>
+                    </div>
+                    <h3 style="margin-top:0;margin-bottom:12px;font-size:16px;">Team Members</h3>
+                    <div id="team-members-container"></div>
                 </div>
-                <div class="card" style="background: linear-gradient(135deg, #28a745, #218838); margin-top:20px;">
-                    <h3>Referral Earnings</h3>
-                    <h2 id="user-referral-earnings" style="font-size:2.5rem;color:white;">Rs. 0.00</h2>
-                </div>
-                <h3 style="margin-top:30px">Your Team Members</h3>
-                <div style="overflow-x:auto;"><table><thead><tr><th>#</th><th>Email</th><th>Phone Number</th></tr></thead><tbody id="team-members-table"><tr><td colspan="3">Loading team...</td></tr></tbody></table></div>
             </div>`;
         }
         initializeHTML();
